@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { fetchAppStatus } from "@/lib/api/client";
-import { ShieldCheck, FlaskConical } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ShieldCheck, FlaskConical, LogIn, LogOut } from "lucide-react";
 
 export function Header({
   title,
@@ -14,7 +16,9 @@ export function Header({
   subtitle?: string;
   actions?: React.ReactNode;
 }) {
+  const router = useRouter();
   const [status, setStatus] = useState<{
+    authenticated: boolean;
     demoMode: boolean;
     geminiConfigured: boolean;
     userEmail?: string;
@@ -26,6 +30,7 @@ export function Header({
       .then((res) => {
         if (!active) return;
         setStatus({
+          authenticated: res.authenticated,
           demoMode: res.demoMode,
           geminiConfigured: res.geminiConfigured,
           userEmail: res.user?.email,
@@ -36,6 +41,15 @@ export function Header({
       active = false;
     };
   }, []);
+
+  const handleSignOut = async () => {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+      router.push("/login");
+      router.refresh();
+    }
+  };
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-4">
@@ -67,6 +81,26 @@ export function Header({
               </>
             )}
           </Link>
+        )}
+        {status && !status.demoMode && (
+          status.authenticated ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Sign In
+            </Link>
+          )
         )}
         {actions}
       </div>
