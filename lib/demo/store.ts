@@ -28,8 +28,17 @@ export interface DemoStoreState {
 const DEMO_DIR = path.join(process.cwd(), "tmp-demo-storage");
 const DEMO_FILES_DIR = path.join(DEMO_DIR, "files");
 const DEMO_STORE_PATH = path.join(DEMO_DIR, "store.json");
-const DEMO_SIGNING_SECRET =
-  process.env.SUPABASE_SERVICE_ROLE_KEY || "quotewise-demo-signing-secret-v1";
+
+const globalForSecret = globalThis as unknown as { __qwDemoSecret?: string };
+function getDemoSigningSecret(): string {
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return process.env.SUPABASE_SERVICE_ROLE_KEY;
+  }
+  if (!globalForSecret.__qwDemoSecret) {
+    globalForSecret.__qwDemoSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return globalForSecret.__qwDemoSecret;
+}
 
 function ensureDemoDirs() {
   if (!fs.existsSync(DEMO_DIR)) {
@@ -658,7 +667,7 @@ export function createDemoSignedToken(documentId: string, ownerId: string, ttlSe
   const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
   const payload = `${documentId}:${ownerId}:${exp}`;
   const sig = crypto
-    .createHmac("sha256", DEMO_SIGNING_SECRET)
+    .createHmac("sha256", getDemoSigningSecret())
     .update(payload)
     .digest("hex");
   return Buffer.from(`${payload}:${sig}`).toString("base64url");
@@ -676,7 +685,7 @@ export function verifyDemoSignedToken(
     const exp = Number(expStr);
     if (!Number.isFinite(exp) || Math.floor(Date.now() / 1000) > exp) return false;
     const expectedSig = crypto
-      .createHmac("sha256", DEMO_SIGNING_SECRET)
+      .createHmac("sha256", getDemoSigningSecret())
       .update(`${docId}:${uid}:${expStr}`)
       .digest("hex");
     return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig));

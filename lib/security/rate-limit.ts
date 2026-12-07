@@ -3,6 +3,7 @@ interface RateBucket {
 }
 
 const buckets = new Map<string, RateBucket>();
+const MAX_BUCKETS = 2000;
 
 export function checkRateLimit(
   key: string,
@@ -11,6 +12,14 @@ export function checkRateLimit(
 ): { allowed: true; remaining: number } | { allowed: false; retryAfterSeconds: number } {
   const now = Date.now();
   const cutoff = now - windowMs;
+
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, b] of buckets.entries()) {
+      const active = b.timestamps.filter((ts) => ts > cutoff);
+      if (active.length === 0) buckets.delete(k);
+    }
+  }
+
   const bucket = buckets.get(key) ?? { timestamps: [] };
   bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
 

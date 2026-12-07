@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { logSecureEvent } from "@/lib/security/logger";
 
 export function unauthorizedResponse() {
   return NextResponse.json(
@@ -24,6 +25,12 @@ export function handleApiError(err: unknown) {
     );
   }
   const message = err instanceof Error ? err.message : "Internal server error";
-  const status = message.includes("Rate limit") ? 429 : 500;
-  return NextResponse.json({ error: message }, { status });
+  if (message.includes("Rate limit")) {
+    return NextResponse.json({ error: message }, { status: 429 });
+  }
+  logSecureEvent("error", "api_internal_error", { message });
+  return NextResponse.json(
+    { error: "An unexpected error occurred. Please try again." },
+    { status: 500 }
+  );
 }

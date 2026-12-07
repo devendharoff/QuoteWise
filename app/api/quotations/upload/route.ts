@@ -8,6 +8,7 @@ import {
   listSuppliers,
 } from "@/lib/data/repository";
 import { validateUploadedFile } from "@/lib/security/file-validation";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { logSecureEvent } from "@/lib/security/logger";
 import {
   badRequestResponse,
@@ -21,10 +22,24 @@ export async function POST(request: Request) {
     const user = await getAuthenticatedUser();
     if (!user) return unauthorizedResponse();
 
+    const rl = checkRateLimit(`upload:${user.id}`, 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Rate limit exceeded. Retry in ${rl.retryAfterSeconds}s.` },
+        { status: 429 }
+      );
+    }
+
     const formData = await request.formData();
-    const purchaseRequestId = String(formData.get("purchase_request_id") ?? "").trim();
-    const supplierIdInput = String(formData.get("supplier_id") ?? "").trim();
-    const supplierNameInput = String(formData.get("supplier_name") ?? "").trim();
+    const purchaseRequestId = String(
+      formData.get("purchase_request_id") ?? formData.get("purchaseRequestId") ?? ""
+    ).trim();
+    const supplierIdInput = String(
+      formData.get("supplier_id") ?? formData.get("supplierId") ?? ""
+    ).trim();
+    const supplierNameInput = String(
+      formData.get("supplier_name") ?? formData.get("supplierName") ?? ""
+    ).trim();
 
     if (!purchaseRequestId) {
       return badRequestResponse("purchase_request_id is required.");
@@ -63,6 +78,9 @@ export async function POST(request: Request) {
     if (files.length === 0) {
       return badRequestResponse("At least one quotation file is required.");
     }
+    if (files.length > 10) {
+      return badRequestResponse("Maximum 10 quotation files allowed per upload.");
+    }
 
     const uploaded = [];
     const errors: Array<{ fileName: string; error: string }> = [];
@@ -94,7 +112,7 @@ export async function POST(request: Request) {
         ownerId: user.id,
         purchaseRequestId,
         supplierId: resolvedSupplierId,
-        fileName: file.name,
+        fileName: validation.data.sanitizedFileName,
         fileType: validation.data.fileType,
         mimeType: validation.data.mimeType,
         fileSize: validation.data.fileSize,
