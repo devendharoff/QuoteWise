@@ -1,0 +1,52 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="320" rx="16" fill="#0E0E0E"/>
+  <rect x="16" y="16" width="1168" height="288" rx="12" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- Left Architectural Bracket -->
+  <path d="M72 68H106V82H86V238H106V252H72V68Z" fill="#F3F4EF"/>
+  <!-- Right Architectural Bracket -->
+  <path d="M1128 68H1094V82H1114V238H1094V252H1128V68Z" fill="#F3F4EF"/>
+
+  <!-- Animated Acid Lime Accent Pulse -->
+  <rect x="132" y="84" width="14" height="14" fill="#D72424">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+  </rect>
+  <text x="158" y="96" fill="#AFFF4E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="2">
+    AI-POWERED SUPPLIER QUOTATION INTELLIGENCE • INR (₹)
+  </text>
+
+  <!-- Main Title -->
+  <text x="132" y="162" fill="#F3F4EF" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.5">
+    QUOTEWISE
+  </text>
+  <text x="132" y="202" fill="#F3F4EF" fill-opacity="0.78" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="500">
+    Choose the right supplier, not just the cheapest one.
+  </text>
+
+  <!-- Animated Comparison Bars on Right -->
+  <g transform="translate(730, 92)">
+    <text x="0" y="14" fill="#AFFF4E" font-family="ui-monospace, monospace" font-size="11" font-weight="700">NEXUS TECH • RECOMMENDED (92/100)</text>
+    <rect x="0" y="24" width="320" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.12"/>
+    <rect x="0" y="24" width="294" height="10" rx="5" fill="#AFFF4E">
+      <animate attributeName="width" values="0;294;294" keyTimes="0;0.35;1" dur="3.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <text x="0" y="64" fill="#F3F4EF" fill-opacity="0.7" font-family="ui-monospace, monospace" font-size="11">APEX INDUSTRIAL • SPEC MISMATCH</text>
+    <rect x="0" y="74" width="320" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.12"/>
+    <rect x="0" y="74" width="224" height="10" rx="5" fill="#F59E0B">
+      <animate attributeName="width" values="0;224;224" keyTimes="0;0.4;1" dur="3.5s" repeatCount="indefinite"/>
+    </rect>
+
+    <text x="0" y="114" fill="#FF6B6B" font-family="ui-monospace, monospace" font-size="11">VANGUARD GLOBAL • HIDDEN FEES &amp; RISK</text>
+    <rect x="0" y="124" width="320" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.12"/>
+    <rect x="0" y="124" width="146" height="10" rx="5" fill="#D72424">
+      <animate attributeName="width" values="0;146;146" keyTimes="0;0.45;1" dur="3.5s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Bottom Scanning Line -->
+  <rect x="132" y="236" width="936" height="2" fill="#FFFFFF" fill-opacity="0.12"/>
+  <rect x="132" y="236" width="180" height="2" fill="#AFFF4E">
+    <animate attributeName="x" values="132;888;132" dur="4.5s" repeatCount="indefinite"/>
+  </rect>
+</svg>
