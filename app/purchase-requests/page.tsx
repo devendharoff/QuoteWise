@@ -26,20 +26,21 @@ export default function PurchaseRequestsPage() {
   const [deliveryDate, setDeliveryDate] = useState("");
   const [specifications, setSpecifications] = useState("");
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const data = await fetchPurchaseRequests();
-      setItems(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load purchase requests");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    load();
+    let active = true;
+    fetchPurchaseRequests()
+      .then((data) => {
+        if (active) setItems(data);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load purchase requests");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {

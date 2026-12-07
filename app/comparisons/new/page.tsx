@@ -44,18 +44,22 @@ export default function NewComparisonPage() {
   }, []);
 
   useEffect(() => {
-    if (!selectedPrId) {
-      setDocs([]);
-      return;
-    }
+    if (!selectedPrId) return;
+    let active = true;
     fetchQuotations({ purchaseRequestId: selectedPrId })
       .then((list) => {
+        if (!active) return;
         setDocs(list);
         setSelectedDocIds(
           list.filter((d) => d.processing_status === "Completed").map((d) => d.id)
         );
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load quotations"));
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load quotations");
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedPrId]);
 
   const toggleDoc = (id: string) => {

@@ -56,7 +56,6 @@ export default function FileManagerPage() {
   const [replaceTargetId, setReplaceTargetId] = useState<string | null>(null);
 
   const loadDocs = useCallback(async () => {
-    setLoading(true);
     try {
       const data = await fetchQuotations({
         search: search || undefined,
@@ -83,8 +82,27 @@ export default function FileManagerPage() {
   }, []);
 
   useEffect(() => {
-    loadDocs();
-  }, [loadDocs]);
+    let active = true;
+    fetchQuotations({
+      search: search || undefined,
+      supplierId: supplierFilter || undefined,
+      purchaseRequestId: prFilter || undefined,
+      fileType: fileTypeFilter || undefined,
+      dateFrom: dateFrom || undefined,
+    })
+      .then((data) => {
+        if (active) setDocs(data);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load quotation files");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [search, supplierFilter, prFilter, fileTypeFilter, dateFrom]);
 
   const handlePreview = async (doc: QuotationDocument) => {
     setPreviewDoc(doc);

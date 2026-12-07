@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -22,6 +22,20 @@ import type {
 import { ShieldAlert, Sparkles, CheckCircle2, FileDown } from "lucide-react";
 
 export default function ComparisonDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell title="Supplier Comparison">
+          <LoadingState message="Loading comparison..." />
+        </AppShell>
+      }
+    >
+      <ComparisonDetailContent />
+    </Suspense>
+  );
+}
+
+function ComparisonDetailContent() {
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
 
@@ -43,7 +57,6 @@ export default function ComparisonDetailPage() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    setLoading(true);
     try {
       const data = await fetchComparisonDetail(id);
       setComparison(data.comparison);
@@ -71,8 +84,36 @@ export default function ComparisonDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    if (!id) return;
+    fetchComparisonDetail(id)
+      .then((data) => {
+        if (!active) return;
+        setComparison(data.comparison);
+        setRisks(data.riskFindings);
+        setRecommendation(data.recommendation);
+        setDecision(data.decision);
+        setPr(data.purchaseRequest);
+        const defaultRow =
+          data.comparison.deterministic_summary.rows.find(
+            (r) => r.quotation_id === data.recommendation?.recommended_quotation_id
+          ) ?? data.comparison.deterministic_summary.rows[0];
+        if (defaultRow) setSelectedQuotationId(defaultRow.quotation_id);
+        if (data.decision) {
+          setDecisionNotes(data.decision.decision_notes);
+          setApprovedBy(data.decision.approved_by);
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load comparison");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const handleAnalyzeRisks = async () => {
     setAnalyzing(true);

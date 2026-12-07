@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
@@ -17,6 +17,20 @@ import type { ExtractedQuote, QuoteLineItem, QuotationDocument } from "@/lib/typ
 import { Sparkles, Save, Eye, Download, Plus, Trash2, CheckCircle2 } from "lucide-react";
 
 export default function DocumentReviewPage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell title="Document Review & Extraction">
+          <LoadingState message="Loading document..." />
+        </AppShell>
+      }
+    >
+      <DocumentReviewContent />
+    </Suspense>
+  );
+}
+
+function DocumentReviewContent() {
   const params = useParams<{ id: string }>();
   const id = params?.id ?? "";
 
@@ -61,7 +75,6 @@ export default function DocumentReviewPage() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    setLoading(true);
     try {
       const res = await fetchQuotationDetail(id);
       setDocument(res.document);
@@ -76,8 +89,26 @@ export default function DocumentReviewPage() {
   }, [id]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!id) return;
+    let active = true;
+    fetchQuotationDetail(id)
+      .then((res) => {
+        if (!active) return;
+        setDocument(res.document);
+        setPreviewUrl(res.previewUrl);
+        setDownloadUrl(res.downloadUrl);
+        populateForm(res.extractedQuote);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load document");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const handleExtract = async () => {
     setExtracting(true);
