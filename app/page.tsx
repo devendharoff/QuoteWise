@@ -1,69 +1,226 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { AppShell } from "@/components/layout/AppShell";
+import { StatsCards } from "@/components/ui/StatsCards";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { ErrorAlert } from "@/components/ui/ErrorAlert";
+import { EmptyState } from "@/components/ui/EmptyState";
+import {
+  fetchAllRisks,
+  fetchComparisons,
+  fetchPurchaseRequests,
+  fetchQuotations,
+} from "@/lib/api/client";
+import type {
+  ComparisonResult,
+  PurchaseRequest,
+  QuotationDocument,
+  RiskFinding,
+} from "@/lib/types/domain";
+import {
+  ClipboardList,
+  FileText,
+  GitCompare,
+  ShieldAlert,
+  Plus,
+  UploadCloud,
+  ArrowRight,
+} from "lucide-react";
+
+export default function DashboardPage() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [prs, setPrs] = useState<PurchaseRequest[]>([]);
+  const [docs, setDocs] = useState<QuotationDocument[]>([]);
+  const [comparisons, setComparisons] = useState<ComparisonResult[]>([]);
+  const [risks, setRisks] = useState<RiskFinding[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchPurchaseRequests(),
+      fetchQuotations(),
+      fetchComparisons(),
+      fetchAllRisks(),
+    ])
+      .then(([prList, docList, cmpList, riskList]) => {
+        if (!active) return;
+        setPrs(prList);
+        setDocs(docList);
+        setComparisons(cmpList);
+        setRisks(riskList);
+      })
+      .catch((err) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load dashboard");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const completedDocs = docs.filter((d) => d.processing_status === "Completed").length;
+  const highRisks = risks.filter((r) => r.severity === "high" || r.severity === "critical").length;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <AppShell
+      title="Procurement Dashboard"
+      subtitle="Overview of active purchase requests, quotation extraction, and supplier comparisons"
+      actions={
+        <div className="flex items-center gap-2">
+          <Link
+            href="/upload"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            <UploadCloud className="h-4 w-4" />
+            Upload Quotes
+          </Link>
+          <Link
+            href="/comparisons/new"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            New Comparison
+          </Link>
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        <ErrorAlert message={error} onDismiss={() => setError(null)} />
+
+        {loading ? (
+          <LoadingState message="Loading procurement workspace..." />
+        ) : (
+          <>
+            <StatsCards
+              items={[
+                {
+                  label: "Purchase Requests",
+                  value: prs.length,
+                  hint: `${prs.filter((p) => p.status === "decided").length} decided`,
+                  icon: <ClipboardList className="h-4 w-4" />,
+                },
+                {
+                  label: "Quotation Files",
+                  value: docs.length,
+                  hint: `${completedDocs} extracted & ready`,
+                  icon: <FileText className="h-4 w-4" />,
+                },
+                {
+                  label: "Comparisons",
+                  value: comparisons.length,
+                  hint: "Deterministic price & qty checks",
+                  icon: <GitCompare className="h-4 w-4" />,
+                },
+                {
+                  label: "Open Risk Findings",
+                  value: risks.length,
+                  hint: `${highRisks} high / critical`,
+                  icon: <ShieldAlert className="h-4 w-4" />,
+                },
+              ]}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Recent Purchase Requests
+                  </h2>
+                  <Link
+                    href="/purchase-requests"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  >
+                    Manage all <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                {prs.length === 0 ? (
+                  <EmptyState
+                    title="No purchase requests yet"
+                    description="Create a purchase request to begin collecting supplier quotations."
+                  />
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {prs.slice(0, 5).map((pr) => (
+                      <div
+                        key={pr.id}
+                        className="flex items-center justify-between py-3 text-sm"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-900">{pr.title}</p>
+                          <p className="text-xs text-slate-500">
+                            {pr.reference_code} • Qty {pr.required_quantity}
+                            {pr.budget_amount != null
+                              ? ` • Budget ${pr.currency} ${pr.budget_amount.toLocaleString()}`
+                              : ""}
+                          </p>
+                        </div>
+                        <StatusBadge status={pr.status} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Recent Comparisons
+                  </h2>
+                  <Link
+                    href="/comparisons/new"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                  >
+                    Create comparison <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                {comparisons.length === 0 ? (
+                  <EmptyState
+                    title="No comparisons created"
+                    description="Upload and extract at least 2 supplier quotations, then run a comparison."
+                    action={
+                      <Link
+                        href="/upload"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+                      >
+                        Upload Quotations
+                      </Link>
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {comparisons.slice(0, 5).map((cmp) => (
+                      <Link
+                        key={cmp.id}
+                        href={`/comparisons/${cmp.id}`}
+                        className="flex items-center justify-between py-3 text-sm hover:bg-slate-50"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-900">{cmp.title}</p>
+                          <p className="text-xs text-slate-500">
+                            {cmp.deterministic_summary.rows.length} suppliers • Lowest:{" "}
+                            {cmp.deterministic_summary.lowest_total_supplier ?? "N/A"} (
+                            {cmp.deterministic_summary.currency}{" "}
+                            {cmp.deterministic_summary.lowest_total_amount.toLocaleString()})
+                          </p>
+                        </div>
+                        <StatusBadge status={cmp.status} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+      </div>
+    </AppShell>
   );
 }
