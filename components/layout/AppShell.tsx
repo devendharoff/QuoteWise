@@ -1,6 +1,8 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 
@@ -15,14 +17,96 @@ export function AppShell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [profile, setProfile] = useState({
+    userName: "Alex Morgan",
+    workspaceName: "Acme Procurement",
+  });
+
+  useEffect(() => {
+    try {
+      const savedCollapsed = localStorage.getItem("qw_sidebar_collapsed");
+      if (savedCollapsed === "true") setCollapsed(true);
+
+      const savedSettings = localStorage.getItem("qw_user_settings");
+      if (savedSettings) {
+        const parsed = JSON.parse(savedSettings);
+        setProfile({
+          userName: parsed.fullName || "Alex Morgan",
+          workspaceName: parsed.workspaceName || "Acme Procurement",
+        });
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      setProfile((prev) => ({
+        ...prev,
+        userName: user.fullName || user.primaryEmailAddress?.emailAddress || prev.userName,
+      }));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) {
+      const currentPath =
+        typeof window !== "undefined" ? window.location.pathname : "/dashboard";
+      router.replace(`/sign-in?redirect_url=${encodeURIComponent(currentPath)}`);
+    }
+  }, [isLoaded, isSignedIn, router]);
+
+  const handleToggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("qw_sidebar_collapsed", String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  if (!isLoaded || !isSignedIn) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] text-xs font-medium uppercase tracking-widest text-[#696a65]">
+        Verifying session...
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <Suspense fallback={<aside className="w-64 shrink-0 bg-slate-950" />}>
-        <Sidebar />
+    <div className="flex min-h-screen bg-[#f3f4ef] text-[#0e0e0e]">
+      <Suspense fallback={<aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-white" />}>
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapse={handleToggleCollapse}
+          mobileOpen={mobileOpen}
+          onCloseMobile={() => setMobileOpen(false)}
+          userName={profile.userName}
+          workspaceName={profile.workspaceName}
+        />
       </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header title={title} subtitle={subtitle} actions={actions} />
-        <main className="flex-1 p-6">{children}</main>
+        <Suspense fallback={<header className="h-28 border-b border-slate-200 bg-white" />}>
+          <Header
+            title={title}
+            subtitle={subtitle}
+            actions={actions}
+            onOpenMobileMenu={() => setMobileOpen(true)}
+            userName={profile.userName}
+          />
+        </Suspense>
+        <main className="flex-1 p-4 sm:p-6 animate-page-enter">
+          <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
       </div>
     </div>
   );

@@ -10,6 +10,11 @@ import {
   saveDemoFile,
   writeDemoStore,
 } from "@/lib/demo/store";
+const DEMO_OWNER_ID = "00000000-0000-4000-8000-000000000001";
+function useDemoStoreForOwner(ownerId?: string): boolean {
+  return !isSupabaseConfigured() || ownerId === DEMO_OWNER_ID;
+}
+
 import type {
   AllowedFileType,
   ComparisonResult,
@@ -24,7 +29,7 @@ import type {
 } from "@/lib/types/domain";
 
 export async function listPurchaseRequests(ownerId: string): Promise<PurchaseRequest[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.purchase_requests
       .filter((pr) => pr.owner_id === ownerId)
@@ -45,7 +50,7 @@ export async function getPurchaseRequestById(
   ownerId: string,
   id: string
 ): Promise<PurchaseRequest | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.purchase_requests.find((pr) => pr.id === id && pr.owner_id === ownerId) ?? null;
   }
@@ -66,7 +71,7 @@ export async function createPurchaseRequest(
   input: Omit<PurchaseRequest, "id" | "owner_id" | "created_at" | "updated_at" | "status">
 ): Promise<PurchaseRequest> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const pr: PurchaseRequest = {
       id: `pr-${crypto.randomUUID()}`,
@@ -96,7 +101,7 @@ export async function createPurchaseRequest(
 }
 
 export async function listSuppliers(ownerId: string): Promise<Supplier[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.suppliers
       .filter((s) => s.owner_id === ownerId)
@@ -119,7 +124,7 @@ export async function findOrCreateSupplier(
   extra?: Partial<Pick<Supplier, "contact_email" | "contact_name" | "country">>
 ): Promise<Supplier> {
   const trimmed = name.trim();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const existing = store.suppliers.find(
       (s) => s.owner_id === ownerId && s.name.toLowerCase() === trimmed.toLowerCase()
@@ -180,7 +185,7 @@ export async function listQuotationDocuments(
     dateTo?: string;
   }
 ): Promise<QuotationDocument[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const suppliersMap = new Map(store.suppliers.map((s) => [s.id, s]));
     const prMap = new Map(store.purchase_requests.map((p) => [p.id, p]));
@@ -276,7 +281,7 @@ export async function getQuotationDocumentById(
   ownerId: string,
   id: string
 ): Promise<{ document: QuotationDocument; extractedQuote: ExtractedQuote | null } | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const doc = store.quotation_documents.find((d) => d.id === id && d.owner_id === ownerId);
     if (!doc) return null;
@@ -335,7 +340,7 @@ export async function findDuplicateQuotationByHash(
   purchaseRequestId: string,
   sha256Hash: string
 ): Promise<QuotationDocument | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return (
       store.quotation_documents.find(
@@ -374,7 +379,7 @@ export async function createQuotationDocumentWithUpload(params: {
   const storagePath = `${params.ownerId}/${params.purchaseRequestId}/${docId}-${safeName}`;
   const now = new Date().toISOString();
 
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(params.ownerId)) {
     saveDemoFile(storagePath, params.buffer);
     const store = readDemoStore();
     const doc: QuotationDocument = {
@@ -456,7 +461,7 @@ export async function replaceQuotationFile(params: {
   const newPath = `${params.ownerId}/${existing.document.purchase_request_id}/${params.documentId}-v${existing.document.version + 1}-${safeName}`;
   const now = new Date().toISOString();
 
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(params.ownerId)) {
     saveDemoFile(newPath, params.buffer);
     deleteDemoFile(existing.document.storage_path);
     const store = readDemoStore();
@@ -523,7 +528,7 @@ export async function updateQuotationStatus(
   extractionError: string | null = null
 ): Promise<void> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const doc = store.quotation_documents.find(
       (d) => d.id === documentId && d.owner_id === ownerId
@@ -553,7 +558,7 @@ export async function deleteQuotationDocument(ownerId: string, documentId: strin
   const existing = await getQuotationDocumentById(ownerId, documentId);
   if (!existing) return false;
 
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     deleteDemoFile(existing.document.storage_path);
     const store = readDemoStore();
     store.quotation_documents = store.quotation_documents.filter(
@@ -582,7 +587,7 @@ export async function getQuotationFileBuffer(
   ownerId: string,
   document: QuotationDocument
 ): Promise<Buffer | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     return readDemoFile(document.storage_path);
   }
   const admin = createSupabaseAdminClient();
@@ -601,7 +606,7 @@ export async function getSignedQuotationUrl(
   document: QuotationDocument,
   download = false
 ): Promise<string | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const token = createDemoSignedToken(document.id, ownerId, 300);
     return `/api/quotations/${document.id}/download?token=${encodeURIComponent(token)}${download ? "&download=1" : ""}`;
   }
@@ -622,7 +627,7 @@ export async function upsertExtractedQuote(
   payload: Omit<ExtractedQuote, "id" | "owner_id" | "quotation_document_id" | "extracted_at" | "updated_at">
 ): Promise<ExtractedQuote> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const idx = store.extracted_quotes.findIndex(
       (eq) => eq.quotation_document_id === documentId && eq.owner_id === ownerId
@@ -670,7 +675,7 @@ export async function upsertExtractedQuote(
 }
 
 export async function listComparisons(ownerId: string): Promise<ComparisonResult[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.comparison_results
       .filter((c) => c.owner_id === ownerId)
@@ -692,7 +697,7 @@ export async function createComparisonResult(
   payload: Omit<ComparisonResult, "id" | "owner_id" | "created_at" | "updated_at">
 ): Promise<ComparisonResult> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const comp: ComparisonResult = {
       id: `cmp-${crypto.randomUUID()}`,
@@ -729,7 +734,7 @@ export async function getComparisonBundle(ownerId: string, comparisonId: string)
   recommendation: Recommendation | null;
   decision: FinalDecision | null;
 } | null> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const comparison = store.comparison_results.find(
       (c) => c.id === comparisonId && c.owner_id === ownerId
@@ -782,7 +787,7 @@ export async function saveRiskFindings(
   specNotes?: string | null
 ): Promise<RiskFinding[]> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.risk_findings = store.risk_findings.filter(
       (r) => !(r.comparison_id === comparisonId && r.owner_id === ownerId)
@@ -846,7 +851,7 @@ export async function saveRecommendation(
   rec: Omit<Recommendation, "id" | "owner_id" | "comparison_id" | "created_at">
 ): Promise<Recommendation> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.recommendations = store.recommendations.filter(
       (r) => !(r.comparison_id === comparisonId && r.owner_id === ownerId)
@@ -901,7 +906,7 @@ export async function saveFinalDecision(
   decision: Omit<FinalDecision, "id" | "owner_id" | "comparison_id" | "approved_at">
 ): Promise<FinalDecision> {
   const now = new Date().toISOString();
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.final_decisions = store.final_decisions.filter(
       (d) => !(d.comparison_id === comparisonId && d.owner_id === ownerId)
@@ -966,7 +971,7 @@ export async function saveFinalDecision(
 }
 
 export async function listAllRiskFindings(ownerId: string): Promise<RiskFinding[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.risk_findings
       .filter((r) => r.owner_id === ownerId)
@@ -984,7 +989,7 @@ export async function listAllRiskFindings(ownerId: string): Promise<RiskFinding[
 }
 
 export async function listAllRecommendations(ownerId: string): Promise<Recommendation[]> {
-  if (!isSupabaseConfigured()) {
+  if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.recommendations
       .filter((r) => r.owner_id === ownerId)

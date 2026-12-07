@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { Geist, Geist_Mono, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/ToastProvider";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,19 +15,35 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  weight: ["500", "600", "700"],
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "QuoteWise — AI Procurement & Quotation Comparison",
+  title: "QuoteWise — Choose the right supplier, not just the cheapest one",
   description:
-    "Full-stack procurement platform for managing supplier quotations, AI extraction, deterministic comparison, risk analysis, and approval reports.",
+    "AI-powered supplier quotation comparison platform to uncover hidden costs, evaluate risks, and choose the most suitable supplier.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#f3f4ef] text-[#0e0e0e]"
+      >
+        <ClerkProvider>
+          <SmoothScrollProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </SmoothScrollProvider>
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

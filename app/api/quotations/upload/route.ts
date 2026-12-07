@@ -5,6 +5,7 @@ import {
   findDuplicateQuotationByHash,
   findOrCreateSupplier,
   getPurchaseRequestById,
+  listSuppliers,
 } from "@/lib/data/repository";
 import { validateUploadedFile } from "@/lib/security/file-validation";
 import { logSecureEvent } from "@/lib/security/logger";
@@ -45,6 +46,13 @@ export async function POST(request: Request) {
       const supplier = await findOrCreateSupplier(user.id, supplierNameInput);
       resolvedSupplierId = supplier.id;
       resolvedSupplierName = supplier.name;
+    } else if (resolvedSupplierId) {
+      const ownedSuppliers = await listSuppliers(user.id);
+      const match = ownedSuppliers.find((s) => s.id === resolvedSupplierId);
+      if (!match) {
+        return notFoundResponse("Supplier not found.");
+      }
+      resolvedSupplierName = match.name;
     }
 
     const files = formData

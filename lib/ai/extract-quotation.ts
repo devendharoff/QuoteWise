@@ -8,7 +8,7 @@ const GeminiExtractedPayloadSchema = z.object({
   quote_number: z.string().nullable().optional(),
   quote_date: z.string().nullable().optional(),
   validity_date: z.string().nullable().optional(),
-  currency: z.string().default("USD"),
+  currency: z.string().default("INR"),
   line_items: z
     .array(
       z.object({
@@ -39,12 +39,16 @@ function parseCsvQuotation(text: string): z.infer<typeof GeminiExtractedPayloadS
   if (lines.length < 2) return null;
 
   const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
-  const descIdx = headers.findIndex((h) => h.includes("desc") || h.includes("item") || h.includes("product"));
+  const descIdx = headers.findIndex(
+    (h) => h.includes("desc") || h.includes("item") || h.includes("product") || h.includes("name")
+  );
   const qtyIdx = headers.findIndex((h) => h.includes("qty") || h.includes("quantity"));
-  const priceIdx = headers.findIndex((h) => h.includes("unit") || h.includes("price"));
+  const priceIdx = headers.findIndex(
+    (h) => h.includes("unit") || h.includes("price") || h.includes("rate") || h.includes("amount")
+  );
   const skuIdx = headers.findIndex((h) => h.includes("sku") || h.includes("code"));
 
-  if (descIdx === -1 || qtyIdx === -1 || priceIdx === -1) {
+  if (descIdx === -1 || priceIdx === -1) {
     return null;
   }
 
@@ -58,10 +62,10 @@ function parseCsvQuotation(text: string): z.infer<typeof GeminiExtractedPayloadS
     if (!desc) continue;
 
     const lower = desc.toLowerCase();
-    const rawQty = Number(cols[qtyIdx]?.replace(/[^0-9.-]/g, "") || "1");
+    const rawQty = qtyIdx >= 0 ? Number(cols[qtyIdx]?.replace(/[^0-9.-]/g, "") || "1") : 1;
     const rawPrice = Number(cols[priceIdx]?.replace(/[^0-9.-]/g, "") || "0");
 
-    if (lower.includes("tax") || lower.includes("vat")) {
+    if (lower.includes("tax") || lower.includes("vat") || lower.includes("gst")) {
       taxAmount += Math.max(0, rawPrice * (rawQty || 1));
       continue;
     }
@@ -84,18 +88,29 @@ function parseCsvQuotation(text: string): z.infer<typeof GeminiExtractedPayloadS
 
   if (lineItems.length === 0) return null;
 
+  const rawText = text.toUpperCase();
+  const detectedCurrency = rawText.includes("USD") || rawText.includes("$")
+    ? "USD"
+    : rawText.includes("EUR") || rawText.includes("€")
+    ? "EUR"
+    : "INR";
+
+  const deliveryMatch = text.match(/(\d+)\s*days?/i);
+  const termsMatch = text.match(/(Net\s*\d+|50%\s*Advance[^,\n]*)/i);
+  const warrantyMatch = text.match(/(\d+\s*-?\s*Year[^,\n]*Warranty)/i);
+
   return {
     quote_number: null,
     quote_date: new Date().toISOString().slice(0, 10),
     validity_date: null,
-    currency: "USD",
+    currency: detectedCurrency,
     line_items: lineItems,
     tax_amount: taxAmount,
     shipping_cost: shippingCost,
     other_charges: 0,
-    delivery_days: 14,
-    payment_terms: "Net 30",
-    warranty_terms: "1-Year Standard Warranty",
+    delivery_days: deliveryMatch ? Number(deliveryMatch[1]) : 14,
+    payment_terms: termsMatch ? termsMatch[1] : "Net 30",
+    warranty_terms: warrantyMatch ? warrantyMatch[1] : "1-Year Standard Warranty",
     notes: "Parsed directly from CSV line items.",
     confidence_score: 0.94,
   };
@@ -110,13 +125,13 @@ function buildDemoExtraction(
     if (parsedCsv) return parsedCsv;
   }
 
-  // Deterministic hash-seeded realistic extraction for Demo Mode
+  // Deterministic hash-seeded realistic extraction in INR for Demo Mode
   const seedByte = buffer.length > 0 ? buffer[0] : 42;
   const variant = seedByte % 3;
-  const basePrices = [2650, 2820, 2490];
-  const unitPrice = basePrices[variant] + (doc.file_size % 90);
+  const basePrices = [215000, 224000, 198000];
+  const unitPrice = basePrices[variant] + (doc.file_size % 3500);
   const deliveryOptions = [10, 14, 21];
-  const termsOptions = ["Net 30", "Net 45", "50% Upfront, 50% Net 15"];
+  const termsOptions = ["Net 30", "Net 45", "50% Advance, 50% Net 15"];
   const warrantyOptions = [
     "3-Year Onsite Warranty",
     "2-Year Return-to-Depot",
@@ -127,7 +142,7 @@ function buildDemoExtraction(
     quote_number: `QT-${doc.id.slice(0, 6).toUpperCase()}`,
     quote_date: new Date().toISOString().slice(0, 10),
     validity_date: new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10),
-    currency: "USD",
+    currency: "INR",
     line_items: [
       {
         sku: `HW-${100 + variant}`,
@@ -137,13 +152,13 @@ function buildDemoExtraction(
         unit_price: unitPrice,
       },
     ],
-    tax_amount: Math.round(unitPrice * 15 * 0.08),
-    shipping_cost: variant === 2 ? 650 : 250,
-    other_charges: variant === 1 ? 150 : 0,
+    tax_amount: Math.round(unitPrice * 15 * 0.18),
+    shipping_cost: variant === 2 ? 48000 : 18500,
+    other_charges: variant === 1 ? 12000 : 0,
     delivery_days: deliveryOptions[variant],
     payment_terms: termsOptions[variant],
     warranty_terms: warrantyOptions[variant],
-    notes: "Demo Mode extraction (configure GEMINI_API_KEY for live multimodal AI extraction).",
+    notes: "Demo Mode extraction in INR (configure GEMINI_API_KEY for live multimodal AI extraction).",
     confidence_score: 0.89,
   };
 }
@@ -211,7 +226,7 @@ ${isTextLike ? `\nDocument CSV Content:\n${fileBuffer.toString("utf-8").slice(0,
     quote_number: rawExtracted.quote_number ?? null,
     quote_date: rawExtracted.quote_date ?? null,
     validity_date: rawExtracted.validity_date ?? null,
-    currency: rawExtracted.currency || "USD",
+    currency: rawExtracted.currency || "INR",
     line_items: calc.line_items,
     subtotal: calc.subtotal,
     tax_amount: calc.tax_amount,

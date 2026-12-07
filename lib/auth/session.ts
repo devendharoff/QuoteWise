@@ -1,6 +1,4 @@
-import { cookies, headers } from "next/headers";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { auth, currentUser } from "@clerk/nextjs/server";
 
 export interface AuthenticatedUser {
   id: string;
@@ -17,37 +15,26 @@ export const DEMO_USER: AuthenticatedUser = {
 };
 
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
-  if (!isSupabaseConfigured()) {
-    const headerStore = await headers();
-    const cookieStore = await cookies();
-    if (
-      headerStore.get("x-quotewise-auth") === "none" ||
-      cookieStore.get("quotewise_demo_auth")?.value === "signed_out"
-    ) {
-      return null;
-    }
-    return DEMO_USER;
-  }
-
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
+  const { userId } = await auth();
+  if (!userId) {
     return null;
   }
 
+  const user = await currentUser();
+  const primaryEmail =
+    user?.primaryEmailAddress?.emailAddress ??
+    user?.emailAddresses[0]?.emailAddress ??
+    "user@quotewise.app";
+  const fullName =
+    user?.fullName ??
+    ([user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+      primaryEmail ||
+      "Procurement User");
+
   return {
-    id: user.id,
-    email: user.email ?? "user@quotewise.app",
-    fullName:
-      (user.user_metadata?.full_name as string | undefined) ??
-      user.email ??
-      "Procurement User",
+    id: userId,
+    email: primaryEmail,
+    fullName,
     isDemo: false,
   };
 }

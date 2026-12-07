@@ -38,7 +38,9 @@ export async function GET(
     headers: {
       "Content-Type": existing.document.mime_type || "application/octet-stream",
       "Content-Disposition": `${disposition}; filename="${existing.document.file_name.replace(/"/g, "")}"`,
-      "Cache-Control": "private, max-age=60",
+      "Cache-Control": "private, no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "sandbox",
     },
   });
 }
