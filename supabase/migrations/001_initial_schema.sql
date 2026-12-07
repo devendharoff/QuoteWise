@@ -163,6 +163,72 @@ CREATE INDEX IF NOT EXISTS idx_quotation_docs_owner_pr ON public.quotation_docum
 CREATE INDEX IF NOT EXISTS idx_quotation_docs_hash ON public.quotation_documents(owner_id, purchase_request_id, sha256_hash);
 CREATE INDEX IF NOT EXISTS idx_comparison_results_owner_pr ON public.comparison_results(owner_id, purchase_request_id);
 CREATE INDEX IF NOT EXISTS idx_risk_findings_comparison ON public.risk_findings(comparison_id);
+CREATE INDEX IF NOT EXISTS idx_risk_findings_owner ON public.risk_findings(owner_id);
+CREATE INDEX IF NOT EXISTS idx_recommendations_owner ON public.recommendations(owner_id);
+CREATE INDEX IF NOT EXISTS idx_final_decisions_owner ON public.final_decisions(owner_id);
+CREATE INDEX IF NOT EXISTS idx_comparison_results_pr_id ON public.comparison_results(purchase_request_id);
+CREATE INDEX IF NOT EXISTS idx_extracted_quotes_owner_id ON public.extracted_quotes(owner_id);
+CREATE INDEX IF NOT EXISTS idx_final_decisions_pr_id ON public.final_decisions(purchase_request_id);
+CREATE INDEX IF NOT EXISTS idx_final_decisions_quotation_id ON public.final_decisions(selected_quotation_id);
+CREATE INDEX IF NOT EXISTS idx_final_decisions_supplier_id ON public.final_decisions(selected_supplier_id);
+CREATE INDEX IF NOT EXISTS idx_quotation_documents_pr_id ON public.quotation_documents(purchase_request_id);
+CREATE INDEX IF NOT EXISTS idx_quotation_documents_supplier_id ON public.quotation_documents(supplier_id);
+CREATE INDEX IF NOT EXISTS idx_recommendations_quotation_id ON public.recommendations(recommended_quotation_id);
+CREATE INDEX IF NOT EXISTS idx_recommendations_supplier_id ON public.recommendations(recommended_supplier_id);
+CREATE INDEX IF NOT EXISTS idx_risk_findings_quotation_id ON public.risk_findings(quotation_document_id);
+
+-- Functions & Triggers
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, full_name)
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.email, ''),
+    NEW.raw_user_meta_data ->> 'full_name'
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_dashboard_metrics()
+RETURNS JSONB
+LANGUAGE sql
+STABLE
+SECURITY INVOKER
+SET search_path = public
+AS $$
+  SELECT jsonb_build_object(
+    'purchase_requests', (SELECT COUNT(*) FROM public.purchase_requests WHERE owner_id = (select auth.uid())),
+    'quotation_documents', (SELECT COUNT(*) FROM public.quotation_documents WHERE owner_id = (select auth.uid())),
+    'completed_extractions', (SELECT COUNT(*) FROM public.quotation_documents WHERE owner_id = (select auth.uid()) AND processing_status = 'Completed'),
+    'comparisons', (SELECT COUNT(*) FROM public.comparison_results WHERE owner_id = (select auth.uid())),
+    'risk_findings', (SELECT COUNT(*) FROM public.risk_findings WHERE owner_id = (select auth.uid())),
+    'final_decisions', (SELECT COUNT(*) FROM public.final_decisions WHERE owner_id = (select auth.uid()))
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.get_dashboard_metrics() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_dashboard_metrics() TO authenticated;
 
 -- Enable Row Level Security (RLS) on all tables
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
