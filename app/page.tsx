@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Show, SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/nextjs";
 import {
   DuoAwardSealSvg,
@@ -62,10 +63,23 @@ const CAPABILITIES = [
 ];
 
 export default function DuoLandingPage() {
+  const router = useRouter();
   const [heroOpen, setHeroOpen] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
   const { isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
+  const [enteringDemo, setEnteringDemo] = useState(false);
+
+  const handleBrowseDemo = async (targetPath = "/dashboard") => {
+    setEnteringDemo(true);
+    try {
+      await fetch("/api/demo-auth", { method: "POST" });
+      localStorage.setItem("qw_signed_in", "true");
+    } catch {
+      // ignore
+    }
+    router.push(targetPath);
+  };
 
   // Smooth scroll-driven transform state
   const [scrollY, setScrollY] = useState(0);
@@ -217,12 +231,14 @@ export default function DuoLandingPage() {
                   {signedIn ? "Enter Dashboard" : "Sign In to Dashboard"}
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
-                <a
-                  href="#case-study"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#0e0e0e]/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:border-[#0e0e0e] hover:bg-white transition-all duration-300"
+                <button
+                  type="button"
+                  disabled={enteringDemo}
+                  onClick={() => handleBrowseDemo("/dashboard")}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#0e0e0e]/30 bg-white/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:border-[#0e0e0e] hover:bg-[#afff4e] transition-all duration-300 disabled:opacity-50"
                 >
-                  See Live Breakdown
-                </a>
+                  {enteringDemo ? "Opening Demo..." : "Browse Demo Data"}
+                </button>
               </div>
             </div>
           </div>
@@ -251,12 +267,13 @@ export default function DuoLandingPage() {
                 </p>
               </div>
             </div>
-            <Link
-              href={signedIn ? "/comparisons/cmp-workstations-001" : "/login?next=/comparisons/cmp-workstations-001"}
+            <button
+              type="button"
+              onClick={() => handleBrowseDemo("/comparisons/cmp-workstations-001")}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#afff4e] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#0e0e0e] hover:bg-white transition-colors"
             >
               Inspect Matrix <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            </button>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
