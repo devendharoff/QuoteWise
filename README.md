@@ -26,18 +26,19 @@ QuoteWise supports two entry modes so both **production users** and **judges / e
 - **Clerk Auth (`/sign-in`, `/sign-up`):** Users can sign up or sign in with Clerk. Authenticated users persist their purchase requests, suppliers, uploaded quotation files, comparisons, and decisions to **Supabase PostgreSQL + Private Storage**.
 - **Judge / Guest Demo Mode:** Judges can click **Continue as Guest** on `/` or **Continue as Judge (Guest Demo)** on `/sign-in` or `/sign-up` (`POST /api/demo-auth`). This starts an isolated, `httpOnly` cookie-backed guest session pre-seeded with realistic Indian B2B procurement data—no account creation required. Click **Exit Demo** in the header at any time to return to `/sign-in`.
 
-### 2. Step-by-Step Platform Workflow
+### 2. Interactive Step-by-Step Platform Workflow
 1. **Overview Dashboard (`/dashboard`):** Review total spend/savings KPIs in `₹`, recent comparisons, pending decisions, supplier overview, and recent activity.
 2. **Create a Purchase Request & New Comparison (`/comparisons/new`):**
-   - **Step 1 — Purchase Requirements:** Enter title, product/service, required quantity, expected budget, currency, specifications, and target delivery date (or click **Fill Sample Requirements** / choose an existing Purchase Request).
-   - **Step 2 — Supplier Quotations:** Drag-and-drop real `PDF`, `XLSX`, `CSV`, `JPG`, or `PNG` quotes—or click **Load 5 Sample Quotes (CSV)** to queue 5 distinct vendor quotations scaled to your Step 1 quantity. Click **Upload & Extract All Queued** to parse line items, GST, freight, delivery lead times, payment terms, and warranties.
-   - **Step 3 — Review & Verify:** Select 2 or more (e.g., 3–5) extracted quotes, verify any flagged fields inline, and generate the comparison.
+   - **Step 1 — Purchase Requirements:** Enter title, product/service, required quantity, expected budget, currency, specifications, and target delivery date (or click **Fill Sample Requirements** / choose an existing Purchase Request) → click **Continue to Quotations** (`POST /api/purchase-requests`).
+   - **Step 2 — Supplier Quotations:** Drag-and-drop real `PDF`, `XLSX`, `CSV`, `JPG`, or `PNG` quotes—or click **Load 5 Sample Quotes (CSV)** to queue 5 distinct vendor quotations (`TechNova`, `Kaveri`, `Apex`, `Vanguard`, `Meridian`) scaled to your Step 1 quantity → click **Upload & Extract All Queued** (`POST /api/quotations/upload` + `POST /api/quotations/[id]/extract`).
+   - **Step 3 — Review & Verify:** Select 2 or more (e.g., 3–5) extracted quotes, verify or edit any flagged fields inline, and click **Create Comparison** (`POST /api/comparisons`).
 3. **Side-by-Side Comparison (`/comparisons/[id]`):**
    - Compare suppliers across **Summary View**, **Detailed Comparison**, and **Cost Breakdown** (Base Price, 18% GST, Shipping/Other Charges, Total Landed Cost, Delivery Days, Warranty, Payment Terms, and Spec Match).
-   - Run **AI Risk Analysis** and **AI Recommendation** directly on the comparison.
+   - Click **Run AI Risk Analysis** (`POST /api/comparisons/[id]/analyze`) and **Generate AI Recommendation** (`POST /api/comparisons/[id]/recommend`).
+   - Record the award in **Final Decision** (with a 1-click **Fill Sample Decision** helper) → click **Approve & Save Final Decision** (`POST /api/comparisons/[id]/decision`).
 4. **AI Risk Analysis (`/risk-analysis`):** Filter and inspect risk findings across 5 pillars (*Hidden Charges*, *Missing Information*, *Specification Mismatch*, *Delivery Risk*, *Payment-Term Risk*) with severity badges (`critical`, `high`, `medium`, `low`) and mitigation steps.
-5. **AI Recommendation (`/recommendations`):** Adjust **Decision Priority Sliders** (Cost, Delivery Speed, Quality, Warranty, Payment Flexibility) to recalculate supplier suitability scores in real time and record the final award decision.
-6. **Export Executive Reports (`/reports`):** Download audit-ready decision reports in **PDF**, **CSV**, **Markdown**, or **JSON**.
+5. **AI Recommendation (`/recommendations`):** Adjust **Decision Priority Sliders** (Cost, Delivery Speed, Quality, Warranty, Payment Flexibility) to recalculate supplier suitability scores in real time.
+6. **Export Executive Reports (`/reports`):** Download audit-ready decision reports in **PDF**, **CSV**, **Markdown**, or **JSON** (`GET /api/reports/[id]/generate`).
 
 ---
 
@@ -49,7 +50,7 @@ QuoteWise supports two entry modes so both **production users** and **judges / e
 | **Clerk Auth & Judge Guest** | `/sign-in`, `/sign-up` | Clerk `<SignIn />` / `<SignUp />` wrapped in `<Suspense>` for Next.js 16 `cacheComponents`, paired with `<JudgeGuestButton />` for 1-click guest evaluation. |
 | **Overview Dashboard** | `/dashboard` | KPIs in INR (`₹`), Recent Comparisons table, Pending Actions, Supplier Overview, and Recent Activity feed. |
 | **New Comparison Wizard** | `/comparisons/new` | Guided 3-step workflow: **1. Purchase Requirements** → **2. Multi-File Supplier Upload & Extraction** (includes **Load 5 Sample Quotes (CSV)**) → **3. Inline Review & Verification**. |
-| **Comparison Centerpiece** | `/comparisons/[id]` | Side-by-side supplier columns across Base Price, 18% GST, Shipping/Other Charges, Total Landed Cost, Delivery Time, Warranty, Payment Terms, and Specs. Switch between **Summary View**, **Detailed Comparison**, and **Cost Breakdown**. Never auto-selects the cheapest bid. |
+| **Comparison Centerpiece** | `/comparisons/[id]` | Side-by-side supplier columns across Base Price, 18% GST, Shipping/Other Charges, Total Landed Cost, Delivery Time, Warranty, Payment Terms, and Specs. Switch between **Summary View**, **Detailed Comparison**, and **Cost Breakdown**, run risk/recommendation AI, and use **Fill Sample Decision** to record the award. Never auto-selects the cheapest bid. |
 | **AI Risk Analysis** | `/risk-analysis` | Structured audit across **5 risk categories**: *Hidden Charges*, *Missing Information*, *Specification Mismatch*, *Delivery Risk*, and *Payment-Term Risk*, with category/severity filters, source document links, and mitigation steps. |
 | **AI Recommendation** | `/recommendations` | Executive decision summary with interactive **Decision Priority Sliders** (Cost, Delivery Speed, Quality, Warranty, Payment Flexibility) that dynamically recalculate supplier suitability scores. |
 | **File Manager** | `/files` | Drag-and-drop vault supporting `PDF`, `XLSX`, `CSV`, `JPG`, and `PNG` with search, multi-filter, preview modal, signed download, replace, and delete actions. |
@@ -81,11 +82,15 @@ QuoteWise supports two entry modes so both **production users** and **judges / e
   [6. Executive Award]      Priority-weighted scoring + PDF / CSV / Markdown / JSON export
 ```
 
-### Security & Engineering Highlights
-- **Server-Verified Totals:** `POST /api/comparisons/[id]/decision` validates `selected_quotation_id` against the comparison's deterministic summary and persists server-computed totals rather than trusting client-supplied amounts.
-- **Strict File Validation:** `lib/security/file-validation.ts` enforces size caps (20 MB), filename sanitization, magic-byte signatures (`%PDF`, ZIP/OLE2 for `XLSX`/`XLS`, `PNG`, `JPEG`), null-byte rejection for `CSV`, and SHA-256 deduplication.
-- **Signed Downloads & Rate Limiting:** Private downloads verify HMAC tokens (`verifyDemoSignedToken`) or Supabase signed URLs with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. Upload and AI endpoints are rate-limited per user.
-- **Isolated Demo & Live Persistence:** `lib/auth/session.ts` resolves Clerk users to Supabase (`owner_id TEXT`) and routes `DEMO_USER` to the isolated local demo store (`tmp-demo-storage/store.json`).
+### Technical Specifications
+- **Supported Quotation Formats:** `PDF`, `XLSX`, `CSV`, `JPG`, `PNG` (20 MB max per file, magic-byte & SHA-256 validated).
+- **Database Schema (Supabase PostgreSQL):** 8 relational tables (`purchase_requests`, `suppliers`, `quotation_documents`, `extracted_quotes`, `comparison_results`, `risk_findings`, `recommendations`, `final_decisions`) with `owner_id TEXT` for Clerk user IDs, RLS enabled, and private `quotation-documents` storage bucket.
+- **Core API Endpoints:** `/api/status`, `/api/demo-auth`, `/api/purchase-requests`, `/api/suppliers`, `/api/quotations/upload`, `/api/quotations/[id]/extract`, `/api/comparisons`, `/api/comparisons/[id]/analyze`, `/api/comparisons/[id]/recommend`, `/api/comparisons/[id]/decision`, `/api/reports/[id]/generate`.
+- **Security & Engineering Highlights:**
+  - **Server-Verified Totals:** `POST /api/comparisons/[id]/decision` validates `selected_quotation_id` against the comparison's deterministic summary and persists server-computed totals rather than trusting client-supplied amounts.
+  - **Strict File Validation:** `lib/security/file-validation.ts` enforces size caps (20 MB), filename sanitization, magic-byte signatures (`%PDF`, ZIP/OLE2 for `XLSX`/`XLS`, `PNG`, `JPEG`), null-byte rejection for `CSV`, and SHA-256 deduplication.
+  - **Signed Downloads & Rate Limiting:** Private downloads verify HMAC tokens (`verifyDemoSignedToken`) or Supabase signed URLs with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. Upload and AI endpoints are rate-limited per user.
+  - **Isolated Demo & Live Persistence:** `lib/auth/session.ts` resolves Clerk users to Supabase (`owner_id TEXT`) and routes `DEMO_USER` to the isolated local demo store (`tmp-demo-storage/store.json`).
 
 ---
 
