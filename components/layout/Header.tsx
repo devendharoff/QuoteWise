@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Show, UserButton } from "@clerk/nextjs";
 import {
   fetchAllRisks,
   fetchAppStatus,
@@ -482,23 +482,19 @@ export function Header({
               </button>
             ) : (
               <>
-                <SignInButton mode="modal">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                  >
-                    <LogIn className="h-3.5 w-3.5" />
-                    <span>Sign In</span>
-                  </button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#0e0e0e] px-2.5 py-1.5 text-xs font-medium text-[#f3f4ef] hover:bg-[#d72424] transition-colors"
-                  >
-                    <span>Sign Up</span>
-                  </button>
-                </SignUpButton>
+                <Link
+                  href="/sign-in"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Sign In</span>
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#0e0e0e] px-2.5 py-1.5 text-xs font-medium text-[#f3f4ef] hover:bg-[#d72424] transition-colors"
+                >
+                  <span>Sign Up</span>
+                </Link>
               </>
             )}
           </Show>

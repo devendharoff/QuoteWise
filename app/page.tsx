@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Show, SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/nextjs";
+import { Show, UserButton, useAuth } from "@clerk/nextjs";
 import {
   DuoAwardSealSvg,
   DuoBracketMark,
@@ -66,8 +66,22 @@ export default function DuoLandingPage() {
   const router = useRouter();
   const [heroOpen, setHeroOpen] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
+  const [guestLoading, setGuestLoading] = useState(false);
   const { isSignedIn } = useAuth();
   const signedIn = Boolean(isSignedIn);
+
+  const handleGuestDemo = async () => {
+    setGuestLoading(true);
+    try {
+      const res = await fetch("/api/demo-auth", { method: "POST" });
+      if (res.ok) {
+        router.push("/dashboard");
+        router.refresh();
+      }
+    } finally {
+      setGuestLoading(false);
+    }
+  };
   const [enteringDemo, setEnteringDemo] = useState(false);
 
   const handleBrowseDemo = async (targetPath = "/dashboard") => {
@@ -153,23 +167,27 @@ export default function DuoLandingPage() {
 
           <div className="flex items-center gap-2.5">
             <Show when="signed-out">
-              <SignInButton mode="modal">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 px-3.5 py-1.5 text-xs font-semibold hover:border-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-[#f3f4ef] transition-all duration-300"
-                >
-                  <Lock className="h-3 w-3" />
-                  Sign In
-                </button>
-              </SignInButton>
-              <SignUpButton mode="modal">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0e0e0e] px-4 py-1.5 text-xs font-semibold text-[#f3f4ef] hover:bg-[#d72424] transition-colors duration-300"
-                >
-                  Sign Up
-                </button>
-              </SignUpButton>
+              <button
+                type="button"
+                onClick={handleGuestDemo}
+                disabled={guestLoading}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 bg-[#afff4e]/40 px-3.5 py-1.5 text-xs font-semibold text-[#0e0e0e] hover:bg-[#afff4e] transition-all duration-300 disabled:opacity-60"
+              >
+                {guestLoading ? "Opening Demo..." : "Continue as Guest"}
+              </button>
+              <Link
+                href="/sign-in"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 px-3.5 py-1.5 text-xs font-semibold hover:border-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-[#f3f4ef] transition-all duration-300"
+              >
+                <Lock className="h-3 w-3" />
+                Sign In
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0e0e0e] px-4 py-1.5 text-xs font-semibold text-[#f3f4ef] hover:bg-[#d72424] transition-colors duration-300"
+              >
+                Sign Up
+              </Link>
             </Show>
             <Show when="signed-in">
               <Link
