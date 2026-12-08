@@ -829,8 +829,18 @@ export function readDemoStore(): DemoStoreState {
     fs.writeFileSync(DEMO_STORE_PATH, JSON.stringify(seed, null, 2), "utf-8");
     return seed;
   }
-  const raw = fs.readFileSync(DEMO_STORE_PATH, "utf-8");
-  return JSON.parse(raw) as DemoStoreState;
+  try {
+    const raw = fs.readFileSync(DEMO_STORE_PATH, "utf-8");
+    const parsed = JSON.parse(raw) as DemoStoreState;
+    if (!parsed || !Array.isArray(parsed.purchase_requests)) {
+      throw new Error("Invalid demo store shape");
+    }
+    return parsed;
+  } catch {
+    const seed = createInitialSeed();
+    fs.writeFileSync(DEMO_STORE_PATH, JSON.stringify(seed, null, 2), "utf-8");
+    return seed;
+  }
 }
 
 export function writeDemoStore(state: DemoStoreState): void {

@@ -11,8 +11,13 @@ import {
   writeDemoStore,
 } from "@/lib/demo/store";
 const DEMO_OWNER_ID = "00000000-0000-4000-8000-000000000001";
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function useDemoStoreForOwner(ownerId?: string): boolean {
-  return !isSupabaseConfigured() || ownerId === DEMO_OWNER_ID;
+  if (!isSupabaseConfigured()) return true;
+  if (!ownerId || ownerId === DEMO_OWNER_ID) return true;
+  // Clerk user IDs (e.g. "user_...") are not PostgreSQL UUIDs; route to local store
+  if (!UUID_REGEX.test(ownerId)) return true;
+  return false;
 }
 
 async function getSupabaseClient() {
