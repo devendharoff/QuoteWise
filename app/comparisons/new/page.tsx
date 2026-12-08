@@ -167,41 +167,77 @@ function NewComparisonWizard() {
 
   const loadSampleStep2Quotes = () => {
     const stamp = Date.now().toString().slice(-4);
-    const csv1 = [
-      "SKU,Description,Qty,Unit Price",
-      "TN-SW48,TechNova 48-Port PoE+ L3 Switch (INR),12,118000",
-      "GST-18,18% GST Tax,1,254880",
-      "FRT-01,Insured Freight (10 days Net 45 3-Year Onsite Warranty),1,15000",
-    ].join("\n");
-    const csv2 = [
-      "SKU,Description,Qty,Unit Price",
-      "KV-SW48,Kaveri 48-Port PoE+ Switch (INR),12,112000",
-      "GST-18,18% GST Tax,1,241920",
-      "FRT-01,Freight & Handling (22 days 50% Advance 1-Year Depot Warranty),1,68000",
-    ].join("\n");
+    const qty = Math.max(1, Number(requiredQuantity) || 12);
+    const sampleSpecs = [
+      {
+        supplier: "TechNova India Pvt Ltd",
+        fileName: `TechNova_Quote_${stamp}.csv`,
+        sku: "TN-SW48",
+        desc: "TechNova 48-Port PoE+ L3 Switch (INR)",
+        unitPrice: 118000,
+        freight: 15000,
+        terms: "Insured Freight (10 days Net 45 3-Year Onsite Warranty)",
+      },
+      {
+        supplier: "Kaveri Network Systems",
+        fileName: `Kaveri_Quote_${stamp}.csv`,
+        sku: "KV-SW48",
+        desc: "Kaveri 48-Port PoE+ Switch (INR)",
+        unitPrice: 112000,
+        freight: 68000,
+        terms: "Freight & Handling (22 days 50% Advance 1-Year Depot Warranty)",
+      },
+      {
+        supplier: "Apex Enterprise Hardware",
+        fileName: `Apex_Quote_${stamp}.csv`,
+        sku: "AX-SW48",
+        desc: "Apex Pro 48-Port PoE+ Managed Switch (INR)",
+        unitPrice: 123500,
+        freight: 8500,
+        terms: "Express Delivery (7 days Net 30 3-Year Onsite Warranty)",
+      },
+      {
+        supplier: "Vanguard Global Logistics",
+        fileName: `Vanguard_Quote_${stamp}.csv`,
+        sku: "VG-SW48",
+        desc: "Vanguard Imported 48-Port PoE+ Switch (INR)",
+        unitPrice: 106000,
+        freight: 95000,
+        terms: "Customs & Liftgate Surcharge (28 days 50% Advance No Warranty)",
+      },
+      {
+        supplier: "Meridian IT Solutions",
+        fileName: `Meridian_Quote_${stamp}.csv`,
+        sku: "MD-SW48",
+        desc: "Meridian 48-Port PoE+ Switch + Rack Rails (INR)",
+        unitPrice: 116500,
+        freight: 18000,
+        terms: "Standard Freight (14 days Net 30 2-Year Onsite Warranty)",
+      },
+    ];
 
-    const f1 = new File([csv1], `TechNova_Switch_Quote_${stamp}.csv`, { type: "text/csv" });
-    const f2 = new File([csv2], `Kaveri_Switch_Quote_${stamp}.csv`, { type: "text/csv" });
-    setUploadCards((prev) => [
-      ...prev,
-      {
-        localId: `sample-1-${stamp}`,
-        file: f1,
-        supplierName: "TechNova India Pvt Ltd",
+    const newCards: UploadCardItem[] = sampleSpecs.map((spec, idx) => {
+      const gst = Math.round(qty * spec.unitPrice * 0.18);
+      const csv = [
+        "SKU,Description,Qty,Unit Price",
+        `${spec.sku},${spec.desc},${qty},${spec.unitPrice}`,
+        `GST-18,18% GST Tax,1,${gst}`,
+        `FRT-01,${spec.terms},1,${spec.freight}`,
+      ].join("\n");
+      const file = new File([csv], spec.fileName, { type: "text/csv" });
+      return {
+        localId: `sample-${idx + 1}-${stamp}`,
+        file,
+        supplierName: spec.supplier,
         progress: 0,
         status: "queued",
-      },
-      {
-        localId: `sample-2-${stamp}`,
-        file: f2,
-        supplierName: "Kaveri Network Systems",
-        progress: 0,
-        status: "queued",
-      },
-    ]);
+      };
+    });
+
+    setUploadCards((prev) => [...prev, ...newCards]);
     toast({
-      title: "2 sample vendor quotes queued",
-      description: 'Click "Upload & Extract All Queued" to process them.',
+      title: "5 sample vendor quotes queued",
+      description: 'Click "Upload & Extract All Queued" to process and compare them.',
       variant: "info",
     });
   };
@@ -780,7 +816,7 @@ function NewComparisonWizard() {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#0e0e0e]/15 bg-[#f3f4ef] px-3.5 py-2 text-xs font-semibold text-[#0e0e0e] hover:bg-[#0e0e0e]/10"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    Load 2 Sample Quotes (CSV)
+                    Load 5 Sample Quotes (CSV)
                   </button>
                   {uploadCards.some((c) => c.status === "queued" || c.status === "error") && (
                     <button
