@@ -42,7 +42,7 @@ export default function ComparisonsIndexPage() {
       actions={
         <Link
           href="/comparisons/new"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
         >
           <Plus className="h-4 w-4" />
           New Comparison
@@ -60,13 +60,13 @@ export default function ComparisonsIndexPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search comparisons..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-[#0e0e0e] focus:outline-none"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Statuses</option>
             <option value="created">Created</option>
@@ -86,7 +86,7 @@ export default function ComparisonsIndexPage() {
             action={
               <Link
                 href="/comparisons/new"
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
               >
                 + New Comparison
               </Link>
@@ -104,7 +104,7 @@ export default function ComparisonsIndexPage() {
                 render: (c) => (
                   <Link
                     href={`/comparisons/${c.id}`}
-                    className="font-semibold text-slate-900 hover:text-indigo-600"
+                    className="font-semibold text-slate-900 hover:text-[#d72424]"
                   >
                     {c.title}
                   </Link>
@@ -166,7 +166,7 @@ export default function ComparisonsIndexPage() {
                 render: (c) => (
                   <Link
                     href={`/comparisons/${c.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e0e0e] hover:underline"
                   >
                     Compare <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

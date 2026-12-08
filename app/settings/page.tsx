@@ -104,7 +104,7 @@ export default function SettingsPage() {
           {/* Profile */}
           <section className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <User className="h-4 w-4 text-indigo-600" />
+              <User className="h-4 w-4 text-[#0e0e0e]" />
               <h2 className="text-sm font-semibold text-slate-900">Profile</h2>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -154,7 +154,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <section className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Building2 className="h-4 w-4 text-indigo-600" />
+                <Building2 className="h-4 w-4 text-[#0e0e0e]" />
                 <h2 className="text-sm font-semibold text-slate-900">Workspace</h2>
               </div>
               <div className="space-y-3">
@@ -193,7 +193,7 @@ export default function SettingsPage() {
 
             <section className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <Sliders className="h-4 w-4 text-indigo-600" />
+                <Sliders className="h-4 w-4 text-[#0e0e0e]" />
                 <h2 className="text-sm font-semibold text-slate-900">
                   User Preferences
                 </h2>
@@ -223,7 +223,7 @@ export default function SettingsPage() {
           {/* Notifications */}
           <section className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Bell className="h-4 w-4 text-indigo-600" />
+              <Bell className="h-4 w-4 text-[#0e0e0e]" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Notification Settings
               </h2>
@@ -244,7 +244,7 @@ export default function SettingsPage() {
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, notifyHighRisks: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0e0e0e]"
                 />
               </label>
 
@@ -263,7 +263,7 @@ export default function SettingsPage() {
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, notifyExtractions: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0e0e0e]"
                 />
               </label>
 
@@ -282,7 +282,7 @@ export default function SettingsPage() {
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, notifyWeeklyDigest: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0e0e0e]"
                 />
               </label>
             </div>
@@ -292,7 +292,7 @@ export default function SettingsPage() {
           {status && (
             <section className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                <ShieldCheck className="h-4 w-4 text-indigo-600" />
+                <ShieldCheck className="h-4 w-4 text-[#0e0e0e]" />
                 <h2 className="text-sm font-semibold text-slate-900">
                   Account &amp; Integration Status
                 </h2>
@@ -337,7 +337,7 @@ export default function SettingsPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0e0e0e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d72424]"
             >
               <Save className="h-4 w-4" />
               Save Settings

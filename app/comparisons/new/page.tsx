@@ -150,6 +150,62 @@ function NewComparisonWizard() {
     };
   }, [selectedPrId, prMode]);
 
+  const fillSampleStep1 = () => {
+    const nextMonth = new Date(Date.now() + 25 * 86400_000).toISOString().slice(0, 10);
+    setPrMode("new");
+    setPurchaseTitle("Q1 Network Switches & Rack UPS Refresh");
+    setProductOrService("IT Infrastructure");
+    setRequiredQuantity("12");
+    setExpectedBudget("1800000");
+    setCurrency("INR");
+    setRequiredSpecs(
+      "12x 48-Port PoE+ Managed L3 Switches with 3-Year Onsite Replacement Warranty & Net 30 terms."
+    );
+    setExpectedDeliveryDate(nextMonth);
+    setAdditionalNotes("Include rack-mount rails and GST breakdown.");
+  };
+
+  const loadSampleStep2Quotes = () => {
+    const stamp = Date.now().toString().slice(-4);
+    const csv1 = [
+      "SKU,Description,Qty,Unit Price",
+      "TN-SW48,TechNova 48-Port PoE+ L3 Switch (INR),12,118000",
+      "GST-18,18% GST Tax,1,254880",
+      "FRT-01,Insured Freight (10 days Net 45 3-Year Onsite Warranty),1,15000",
+    ].join("\n");
+    const csv2 = [
+      "SKU,Description,Qty,Unit Price",
+      "KV-SW48,Kaveri 48-Port PoE+ Switch (INR),12,112000",
+      "GST-18,18% GST Tax,1,241920",
+      "FRT-01,Freight & Handling (22 days 50% Advance 1-Year Depot Warranty),1,68000",
+    ].join("\n");
+
+    const f1 = new File([csv1], `TechNova_Switch_Quote_${stamp}.csv`, { type: "text/csv" });
+    const f2 = new File([csv2], `Kaveri_Switch_Quote_${stamp}.csv`, { type: "text/csv" });
+    setUploadCards((prev) => [
+      ...prev,
+      {
+        localId: `sample-1-${stamp}`,
+        file: f1,
+        supplierName: "TechNova India Pvt Ltd",
+        progress: 0,
+        status: "queued",
+      },
+      {
+        localId: `sample-2-${stamp}`,
+        file: f2,
+        supplierName: "Kaveri Network Systems",
+        progress: 0,
+        status: "queued",
+      },
+    ]);
+    toast({
+      title: "2 sample vendor quotes queued",
+      description: 'Click "Upload & Extract All Queued" to process them.',
+      variant: "info",
+    });
+  };
+
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -467,7 +523,7 @@ function NewComparisonWizard() {
                   key={item.num}
                   className={`flex items-center gap-3 rounded-xl border p-3 transition-colors ${
                     active
-                      ? "border-indigo-300 bg-indigo-50/70"
+                      ? "border-[#0e0e0e]/25 bg-[#f3f4ef]"
                       : done
                       ? "border-emerald-200 bg-emerald-50/40"
                       : "border-slate-200/70 bg-slate-50/40"
@@ -478,7 +534,7 @@ function NewComparisonWizard() {
                       done
                         ? "bg-emerald-600 text-white"
                         : active
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-[#0e0e0e] text-white"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
@@ -513,7 +569,17 @@ function NewComparisonWizard() {
                   Define what you are buying so QuoteWise can flag quantity and spec mismatches.
                 </p>
               </div>
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
+              <div className="flex flex-wrap items-center gap-2">
+                {prMode === "new" && (
+                  <button
+                    type="button"
+                    onClick={fillSampleStep1}
+                    className="rounded-xl border border-[#0e0e0e]/15 bg-[#f3f4ef] px-3 py-1.5 text-xs font-semibold text-[#0e0e0e] hover:bg-[#0e0e0e]/10"
+                  >
+                    Fill Sample Requirements
+                  </button>
+                )}
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setPrMode("new")}
@@ -537,6 +603,7 @@ function NewComparisonWizard() {
                   Use Existing ({prs.length})
                 </button>
               </div>
+              </div>
             </div>
 
             {prMode === "existing" ? (
@@ -548,7 +615,7 @@ function NewComparisonWizard() {
                   <select
                     value={selectedPrId}
                     onChange={(e) => setSelectedPrId(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   >
                     {prs.map((pr) => (
                       <option key={pr.id} value={pr.id}>
@@ -585,7 +652,7 @@ function NewComparisonWizard() {
                     value={purchaseTitle}
                     onChange={(e) => setPurchaseTitle(e.target.value)}
                     placeholder="e.g., Q1 Warehouse Forklift Battery Fleet"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -597,7 +664,7 @@ function NewComparisonWizard() {
                     value={productOrService}
                     onChange={(e) => setProductOrService(e.target.value)}
                     placeholder="e.g., Industrial Lithium-Ion Batteries / IT Hardware"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -610,7 +677,7 @@ function NewComparisonWizard() {
                     required
                     value={requiredQuantity}
                     onChange={(e) => setRequiredQuantity(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -625,7 +692,7 @@ function NewComparisonWizard() {
                       value={expectedBudget}
                       onChange={(e) => setExpectedBudget(e.target.value)}
                       placeholder="25000"
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -635,7 +702,7 @@ function NewComparisonWizard() {
                     <select
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     >
                       <option value="INR">INR (₹)</option>
                       <option value="USD">USD ($)</option>
@@ -652,7 +719,7 @@ function NewComparisonWizard() {
                     type="date"
                     value={expectedDeliveryDate}
                     onChange={(e) => setExpectedDeliveryDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -664,7 +731,7 @@ function NewComparisonWizard() {
                     value={additionalNotes}
                     onChange={(e) => setAdditionalNotes(e.target.value)}
                     placeholder="e.g., Must include onsite installation & Net 30 terms"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -676,7 +743,7 @@ function NewComparisonWizard() {
                     value={requiredSpecs}
                     onChange={(e) => setRequiredSpecs(e.target.value)}
                     placeholder="List mandatory technical specs, warranty minimums, certifications..."
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                   />
                 </div>
               </div>
@@ -686,7 +753,7 @@ function NewComparisonWizard() {
               <button
                 type="submit"
                 disabled={savingPr}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0e0e0e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d72424] disabled:opacity-50"
               >
                 {savingPr ? "Saving..." : "Continue to Supplier Quotations"}
                 <ChevronRight className="h-4 w-4" />
@@ -706,16 +773,26 @@ function NewComparisonWizard() {
                     Upload PDF, XLSX, CSV, JPG, or PNG quotations. Each supplier quote is extracted automatically.
                   </p>
                 </div>
-                {uploadCards.some((c) => c.status === "queued" || c.status === "error") && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={uploadAllQueued}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    onClick={loadSampleStep2Quotes}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#0e0e0e]/15 bg-[#f3f4ef] px-3.5 py-2 text-xs font-semibold text-[#0e0e0e] hover:bg-[#0e0e0e]/10"
                   >
-                    <UploadCloud className="h-4 w-4" />
-                    Upload &amp; Extract All Queued
+                    <Plus className="h-3.5 w-3.5" />
+                    Load 2 Sample Quotes (CSV)
                   </button>
-                )}
+                  {uploadCards.some((c) => c.status === "queued" || c.status === "error") && (
+                    <button
+                      type="button"
+                      onClick={uploadAllQueued}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
+                    >
+                      <UploadCloud className="h-4 w-4" />
+                      Upload &amp; Extract All Queued
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Dropzone */}
@@ -733,11 +810,11 @@ function NewComparisonWizard() {
                 onClick={() => fileInputRef.current?.click()}
                 className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
                   dragActive
-                    ? "border-indigo-500 bg-indigo-50/70"
-                    : "border-slate-300 bg-slate-50/60 hover:border-indigo-400"
+                    ? "border-[#0e0e0e] bg-[#f3f4ef]"
+                    : "border-slate-300 bg-slate-50/60 hover:border-[#0e0e0e]/40"
                 }`}
               >
-                <UploadCloud className="mx-auto h-8 w-8 text-indigo-600" />
+                <UploadCloud className="mx-auto h-8 w-8 text-[#0e0e0e]" />
                 <p className="mt-2 text-sm font-semibold text-slate-900">
                   Drag &amp; drop supplier quotations here, or click to browse
                 </p>
@@ -771,7 +848,7 @@ function NewComparisonWizard() {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <FileText className="h-4 w-4 shrink-0 text-indigo-600" />
+                            <FileText className="h-4 w-4 shrink-0 text-[#0e0e0e]" />
                             <div className="min-w-0">
                               <p className="truncate text-xs font-semibold text-slate-900">
                                 {card.file.name}
@@ -826,7 +903,7 @@ function NewComparisonWizard() {
                             </div>
                             <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                               <div
-                                className="h-full bg-indigo-600 transition-all"
+                                className="h-full bg-[#0e0e0e] transition-all"
                                 style={{ width: `${card.progress}%` }}
                               />
                             </div>
@@ -867,7 +944,7 @@ function NewComparisonWizard() {
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Available Quotations for this Request ({existingDocs.length})
                   </h3>
-                  <span className="text-xs font-medium text-indigo-700">
+                  <span className="text-xs font-medium text-[#0e0e0e]">
                     {selectedDocIds.length} selected (min 2 required)
                   </span>
                 </div>
@@ -886,7 +963,7 @@ function NewComparisonWizard() {
                           key={doc.id}
                           className={`rounded-xl border p-4 transition-colors ${
                             checked
-                              ? "border-indigo-400 bg-indigo-50/40"
+                              ? "border-[#0e0e0e]/40 bg-[#f3f4ef]/40"
                               : "border-slate-200 bg-white"
                           }`}
                         >
@@ -903,7 +980,7 @@ function NewComparisonWizard() {
                                       : [...prev, doc.id]
                                   )
                                 }
-                                className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600"
+                                className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0e0e0e]"
                               />
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold text-slate-900">
@@ -966,7 +1043,7 @@ function NewComparisonWizard() {
                   type="button"
                   onClick={goToReviewStep}
                   disabled={selectedDocIds.length < 2}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0e0e0e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d72424] disabled:opacity-50"
                 >
                   Review Extracted Details ({selectedDocIds.length})
                   <ChevronRight className="h-4 w-4" />
@@ -995,7 +1072,7 @@ function NewComparisonWizard() {
                 value={comparisonTitle}
                 onChange={(e) => setComparisonTitle(e.target.value)}
                 placeholder="e.g., Q4 Developer Workstations Comparison"
-                className="mt-1 w-full max-w-lg rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full max-w-lg rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
               />
             </div>
 
@@ -1174,7 +1251,7 @@ function NewComparisonWizard() {
                             disabled={savingQuoteId === doc.id}
                             className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                           >
-                            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                            <Sparkles className="h-3.5 w-3.5 text-[#0e0e0e]" />
                             {savingQuoteId === doc.id ? "Saving..." : "Save Corrections"}
                           </button>
                         </div>
@@ -1198,7 +1275,7 @@ function NewComparisonWizard() {
                 type="button"
                 onClick={handleStartComparison}
                 disabled={creatingComparison || selectedDocIds.length < 2}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0e0e0e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d72424] disabled:opacity-50"
               >
                 <GitCompare className="h-4 w-4" />
                 {creatingComparison ? "Building Comparison..." : "Confirm & Start Comparison"}

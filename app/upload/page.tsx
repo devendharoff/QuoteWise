@@ -145,7 +145,7 @@ export default function UploadPage() {
                 value={selectedPrId}
                 onChange={(e) => setSelectedPrId(e.target.value)}
                 required
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
               >
                 <option value="">Select purchase request...</option>
                 {prs.map((pr) => (
@@ -164,7 +164,7 @@ export default function UploadPage() {
                 value={selectedSupplierId}
                 onChange={(e) => setSelectedSupplierId(e.target.value)}
                 disabled={Boolean(newSupplierName.trim())}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none disabled:bg-slate-100"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none disabled:bg-slate-100"
               >
                 <option value="">Select supplier...</option>
                 {suppliers.map((s) => (
@@ -185,7 +185,7 @@ export default function UploadPage() {
               value={newSupplierName}
               onChange={(e) => setNewSupplierName(e.target.value)}
               placeholder="Type new supplier name to create & associate automatically"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function UploadPage() {
               type="checkbox"
               checked={autoExtract}
               onChange={(e) => setAutoExtract(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              className="h-4 w-4 rounded border-slate-300 text-[#0e0e0e]"
             />
             <span>Automatically run Gemini AI extraction after upload</span>
           </label>
@@ -219,7 +219,7 @@ export default function UploadPage() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full bg-indigo-600 transition-all"
+                  className="h-full bg-[#0e0e0e] transition-all"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -230,7 +230,7 @@ export default function UploadPage() {
             <button
               type="submit"
               disabled={uploading}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0e0e0e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#d72424] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               {uploading ? "Uploading..." : "Upload & Process Quotations"}
@@ -261,7 +261,7 @@ export default function UploadPage() {
                     <StatusBadge status={doc.processing_status} />
                     <Link
                       href={`/documents/${doc.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#f3f4ef] px-3 py-1.5 text-xs font-medium text-[#0e0e0e] hover:bg-[#0e0e0e]/10"
                     >
                       Review Extracted Data <ArrowRight className="h-3.5 w-3.5" />
                     </Link>

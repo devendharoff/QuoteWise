@@ -30,7 +30,7 @@ export function ConfirmDialog({
         <div className="flex items-start gap-3">
           <div
             className={`rounded-full p-2 ${
-              destructive ? "bg-rose-100 text-rose-600" : "bg-indigo-100 text-indigo-600"
+              destructive ? "bg-rose-100 text-rose-600" : "bg-[#0e0e0e]/10 text-[#0e0e0e]"
             }`}
           >
             <AlertTriangle className="h-5 w-5" />
@@ -56,7 +56,7 @@ export function ConfirmDialog({
             className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${
               destructive
                 ? "bg-rose-600 hover:bg-rose-700"
-                : "bg-indigo-600 hover:bg-indigo-700"
+                : "bg-[#0e0e0e] hover:bg-[#d72424]"
             }`}
           >
             {loading ? "Working..." : confirmLabel}

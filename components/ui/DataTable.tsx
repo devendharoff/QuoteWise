@@ -79,9 +79,9 @@ export function DataTable<T>({
                       <span>{col.header}</span>
                       {isSorted ? (
                         sortDir === "asc" ? (
-                          <ArrowUp className="h-3 w-3 text-indigo-600" />
+                          <ArrowUp className="h-3 w-3 text-[#0e0e0e]" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 text-indigo-600" />
+                          <ArrowDown className="h-3 w-3 text-[#0e0e0e]" />
                         )
                       ) : (
                         <ArrowUpDown className="h-3 w-3 text-slate-400" />

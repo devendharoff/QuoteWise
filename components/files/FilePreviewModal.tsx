@@ -96,7 +96,7 @@ export function FilePreviewModal({
               {downloadUrl && (
                 <a
                   href={downloadUrl}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0e0e0e] px-4 py-2 text-sm font-medium text-white hover:bg-[#d72424]"
                 >
                   <Download className="h-4 w-4" />
                   Download {document.file_name}

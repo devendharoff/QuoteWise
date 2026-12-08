@@ -168,15 +168,15 @@ export function Sidebar({
                 onClick={isMobile ? onCloseMobile : undefined}
                 className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                   pathname.startsWith("/risk-analysis")
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    ? "bg-[#0e0e0e] text-[#f3f4ef]"
+                    : "text-[#0e0e0e]/75 hover:bg-[#f3f4ef] hover:text-[#0e0e0e]"
                 }`}
               >
                 <ShieldCheck
                   className={`h-4 w-4 shrink-0 ${
                     pathname.startsWith("/risk-analysis")
-                      ? "text-indigo-600"
-                      : "text-slate-400 group-hover:text-slate-700"
+                      ? "text-[#afff4e]"
+                      : "text-[#696a65] group-hover:text-[#0e0e0e]"
                   }`}
                 />
                 <span className="truncate">AI Risk Analysis</span>
@@ -186,15 +186,15 @@ export function Sidebar({
                 onClick={isMobile ? onCloseMobile : undefined}
                 className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                   pathname.startsWith("/recommendations")
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    ? "bg-[#0e0e0e] text-[#f3f4ef]"
+                    : "text-[#0e0e0e]/75 hover:bg-[#f3f4ef] hover:text-[#0e0e0e]"
                 }`}
               >
                 <Sparkles
                   className={`h-4 w-4 shrink-0 ${
                     pathname.startsWith("/recommendations")
-                      ? "text-indigo-600"
-                      : "text-slate-400 group-hover:text-slate-700"
+                      ? "text-[#afff4e]"
+                      : "text-[#696a65] group-hover:text-[#0e0e0e]"
                   }`}
                 />
                 <span className="truncate">AI Recommendation</span>
@@ -225,7 +225,7 @@ export function Sidebar({
               isCollapsed ? "justify-center" : ""
             }`}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-xs font-semibold text-indigo-700">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0e0e0e] text-xs font-semibold text-[#afff4e]">
               {userName
                 .split(" ")
                 .map((n) => n[0])
@@ -294,7 +294,7 @@ export function Sidebar({
             <div className="mt-4 space-y-3 text-sm text-slate-600">
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                 <div className="flex items-center gap-2 font-semibold text-slate-900">
-                  <BookOpen className="h-4 w-4 text-indigo-600" />
+                  <BookOpen className="h-4 w-4 text-[#0e0e0e]" />
                   <span>Recommended Workflow</span>
                 </div>
                 <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs text-slate-600">
@@ -307,12 +307,12 @@ export function Sidebar({
 
               <div className="rounded-xl border border-slate-200/80 bg-white p-3.5">
                 <div className="flex items-center gap-2 font-semibold text-slate-900">
-                  <Mail className="h-4 w-4 text-indigo-600" />
+                  <Mail className="h-4 w-4 text-[#0e0e0e]" />
                   <span>Procurement Support</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
                   Need assistance with supplier onboarding or custom extraction schemas? Reach out to{" "}
-                  <span className="font-medium text-indigo-600">support@quotewise.io</span>.
+                  <span className="font-medium text-[#0e0e0e]">support@quotewise.io</span>.
                 </p>
               </div>
             </div>
@@ -321,7 +321,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => setHelpOpen(false)}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
               >
                 Got it
               </button>

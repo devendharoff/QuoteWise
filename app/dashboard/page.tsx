@@ -267,7 +267,7 @@ export default function OverviewDashboardPage() {
       actions={
         <Link
           href="/comparisons/new"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#d72424] transition-colors"
         >
           <Plus className="h-4 w-4" />
           New Comparison
@@ -343,7 +343,7 @@ export default function OverviewDashboardPage() {
                   </h2>
                   <Link
                     href="/comparisons"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     View all <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -357,7 +357,7 @@ export default function OverviewDashboardPage() {
                     action={
                       <Link
                         href="/comparisons/new"
-                        className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                        className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
                       >
                         + New Comparison
                       </Link>
@@ -376,7 +376,7 @@ export default function OverviewDashboardPage() {
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/comparisons/${c.id}`}
-                              className="font-medium text-slate-900 hover:text-indigo-600"
+                              className="font-medium text-slate-900 hover:text-[#d72424]"
                             >
                               {c.title}
                             </Link>
@@ -426,7 +426,7 @@ export default function OverviewDashboardPage() {
                         render: (c) => (
                           <Link
                             href={`/comparisons/${c.id}`}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#0e0e0e] hover:underline"
                           >
                             Open <ArrowRight className="h-3 w-3" />
                           </Link>
@@ -445,7 +445,7 @@ export default function OverviewDashboardPage() {
                   </h2>
                   <Link
                     href="/risk-analysis"
-                    className="text-xs font-medium text-indigo-600 hover:underline"
+                    className="text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     Risk center
                   </Link>
@@ -475,7 +475,7 @@ export default function OverviewDashboardPage() {
                               ? "text-rose-600"
                               : act.tone === "warning"
                               ? "text-amber-600"
-                              : "text-indigo-600"
+                              : "text-[#0e0e0e]"
                           }`}
                         />
                         <div className="min-w-0 flex-1">
@@ -489,7 +489,7 @@ export default function OverviewDashboardPage() {
                                   ? "bg-rose-50 text-rose-700"
                                   : act.tone === "warning"
                                   ? "bg-amber-50 text-amber-700"
-                                  : "bg-indigo-50 text-indigo-700"
+                                  : "bg-[#f3f4ef] text-[#0e0e0e]"
                               }`}
                             >
                               {act.badge}
@@ -515,7 +515,7 @@ export default function OverviewDashboardPage() {
                   </h2>
                   <Link
                     href="/suppliers"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     Directory <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -566,7 +566,7 @@ export default function OverviewDashboardPage() {
                   </h2>
                   <Link
                     href="/files"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     File manager <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -588,7 +588,7 @@ export default function OverviewDashboardPage() {
                           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                             {item.icon === "doc" && <FileText className="h-3.5 w-3.5" />}
                             {item.icon === "cmp" && <GitCompare className="h-3.5 w-3.5" />}
-                            {item.icon === "rec" && <Sparkles className="h-3.5 w-3.5 text-indigo-600" />}
+                            {item.icon === "rec" && <Sparkles className="h-3.5 w-3.5 text-[#0e0e0e]" />}
                           </span>
                           <div className="min-w-0">
                             <p className="truncate text-xs font-medium text-slate-900">

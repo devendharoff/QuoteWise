@@ -220,7 +220,7 @@ export default function ReportsPage() {
                         <span className="w-16 font-medium text-slate-600">{month}</span>
                         <div className="flex-1 h-2.5 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full bg-indigo-600"
+                            className="h-full bg-[#0e0e0e]"
                             style={{
                               width: `${Math.min(100, count * 35)}%`,
                             }}
@@ -266,7 +266,7 @@ export default function ReportsPage() {
                 action={
                   <Link
                     href="/comparisons/new"
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
                   >
                     + New Comparison
                   </Link>
@@ -284,7 +284,7 @@ export default function ReportsPage() {
                     render: (c) => (
                       <Link
                         href={`/comparisons/${c.id}`}
-                        className="font-semibold text-slate-900 hover:text-indigo-600"
+                        className="font-semibold text-slate-900 hover:text-[#d72424]"
                       >
                         {c.title}
                       </Link>

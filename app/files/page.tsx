@@ -156,6 +156,26 @@ export default function FileManagerPage() {
     }
   };
 
+  const handleUploadSampleCsv = async () => {
+    const csvContent = [
+      "SKU,Description,Qty,Unit Price",
+      "SUR-NODE-1,Surya Enterprise Server Node (INR),10,185000",
+      "GST-18,18% GST Tax,1,333000",
+      "FRT-01,Insured Freight & Delivery (10 days Net 30 3-Year Onsite Warranty),1,24000",
+    ].join("\n");
+    const sampleFile = new File(
+      [csvContent],
+      `Surya_Tech_Quote_${Date.now().toString().slice(-4)}.csv`,
+      { type: "text/csv" }
+    );
+    const dt = new DataTransfer();
+    dt.items.add(sampleFile);
+    if (!uploadSupplierName.trim()) {
+      setUploadSupplierName("Surya Enterprise Solutions");
+    }
+    await handleUploadFiles(dt.files);
+  };
+
   const handlePreview = async (doc: QuotationDocument) => {
     setPreviewDoc(doc);
     setPreviewUrl(null);
@@ -233,13 +253,24 @@ export default function FileManagerPage() {
       title="File Manager"
       subtitle="Upload, search, filter, preview, replace, and manage supplier quotation documents"
       actions={
-        <Link
-          href="/comparisons/new"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Compare Selected Quotes
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={handleUploadSampleCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <UploadCloud className="h-3.5 w-3.5 text-[#0e0e0e]" />
+            Upload Sample Quote (CSV)
+          </button>
+          <Link
+            href="/comparisons/new"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Compare Selected Quotes
+          </Link>
+        </div>
       }
     >
       <div className="space-y-6">
@@ -255,7 +286,7 @@ export default function FileManagerPage() {
               <select
                 value={uploadPrId}
                 onChange={(e) => setUploadPrId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
               >
                 {prs.map((pr) => (
                   <option key={pr.id} value={pr.id}>
@@ -273,7 +304,7 @@ export default function FileManagerPage() {
                 value={uploadSupplierName}
                 onChange={(e) => setUploadSupplierName(e.target.value)}
                 placeholder="e.g., Apex Industrial Supply"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
               />
             </div>
           </div>
@@ -292,11 +323,11 @@ export default function FileManagerPage() {
             onClick={() => uploadInputRef.current?.click()}
             className={`cursor-pointer rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
               dragActive
-                ? "border-indigo-500 bg-indigo-50/70"
-                : "border-slate-300 bg-slate-50/60 hover:border-indigo-400"
+                ? "border-[#0e0e0e] bg-[#f3f4ef]"
+                : "border-slate-300 bg-slate-50/60 hover:border-[#0e0e0e]/40"
             }`}
           >
-            <UploadCloud className="mx-auto h-7 w-7 text-indigo-600" />
+            <UploadCloud className="mx-auto h-7 w-7 text-[#0e0e0e]" />
             <p className="mt-1.5 text-sm font-semibold text-slate-900">
               Drag &amp; drop quotation files here, or click to upload
             </p>
@@ -307,11 +338,11 @@ export default function FileManagerPage() {
               <div className="mx-auto mt-3 max-w-xs">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
-                    className="h-full bg-indigo-600 transition-all"
+                    className="h-full bg-[#0e0e0e] transition-all"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-indigo-700">
+                <p className="mt-1 text-[11px] text-[#0e0e0e]">
                   Uploading &amp; extracting... {uploadProgress}%
                 </p>
               </div>
@@ -339,14 +370,14 @@ export default function FileManagerPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search documents..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-[#0e0e0e] focus:outline-none"
             />
           </div>
 
           <select
             value={supplierFilter}
             onChange={(e) => setSupplierFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Suppliers</option>
             {suppliers.map((s) => (
@@ -359,7 +390,7 @@ export default function FileManagerPage() {
           <select
             value={prFilter}
             onChange={(e) => setPrFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Purchase Requests</option>
             {prs.map((p) => (
@@ -372,7 +403,7 @@ export default function FileManagerPage() {
           <select
             value={fileTypeFilter}
             onChange={(e) => setFileTypeFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All File Types</option>
             <option value="PDF">PDF</option>
@@ -385,7 +416,7 @@ export default function FileManagerPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Processing Statuses</option>
             <option value="Uploaded">Uploaded</option>
@@ -417,7 +448,7 @@ export default function FileManagerPage() {
                   <div>
                     <Link
                       href={`/documents/${d.id}`}
-                      className="font-medium text-slate-900 hover:text-indigo-600"
+                      className="font-medium text-slate-900 hover:text-[#d72424]"
                     >
                       {d.file_name}
                     </Link>
@@ -444,7 +475,7 @@ export default function FileManagerPage() {
                 render: (d) => (
                   <Link
                     href={`/purchase-requests/${d.purchase_request_id}`}
-                    className="text-xs text-indigo-600 hover:underline"
+                    className="text-xs text-[#0e0e0e] hover:underline"
                   >
                     {d.purchase_request_code ? `${d.purchase_request_code} — ` : ""}
                     {d.purchase_request_title ?? "View Request"}
@@ -506,7 +537,7 @@ export default function FileManagerPage() {
                           disabled={busy}
                           onClick={() => handleExtract(d)}
                           title="Run AI Extraction"
-                          className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
+                          className="rounded-lg p-1.5 text-[#0e0e0e] hover:bg-[#f3f4ef] disabled:opacity-50"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                         </button>

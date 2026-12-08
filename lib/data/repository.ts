@@ -20,6 +20,11 @@ function useDemoStoreForOwner(ownerId?: string): boolean {
   return false;
 }
 
+function matchesDemoOwner(recordOwnerId: string, ownerId: string): boolean {
+  if (recordOwnerId === ownerId) return true;
+  return !UUID_REGEX.test(ownerId) && recordOwnerId === DEMO_OWNER_ID;
+}
+
 async function getSupabaseClient() {
   return createSupabaseAdminClient() ?? (await createSupabaseServerClient());
 }
@@ -41,7 +46,7 @@ export async function listPurchaseRequests(ownerId: string): Promise<PurchaseReq
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.purchase_requests
-      .filter((pr) => pr.owner_id === ownerId)
+      .filter((pr) => matchesDemoOwner(pr.owner_id, ownerId))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   const supabase = await getSupabaseClient();
@@ -61,7 +66,7 @@ export async function getPurchaseRequestById(
 ): Promise<PurchaseRequest | null> {
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
-    return store.purchase_requests.find((pr) => pr.id === id && pr.owner_id === ownerId) ?? null;
+    return store.purchase_requests.find((pr) => pr.id === id && matchesDemoOwner(pr.owner_id, ownerId)) ?? null;
   }
   const supabase = await getSupabaseClient();
   if (!supabase) return null;
@@ -113,7 +118,7 @@ export async function listSuppliers(ownerId: string): Promise<Supplier[]> {
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.suppliers
-      .filter((s) => s.owner_id === ownerId)
+      .filter((s) => matchesDemoOwner(s.owner_id, ownerId))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
   const supabase = await getSupabaseClient();
@@ -136,7 +141,7 @@ export async function findOrCreateSupplier(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const existing = store.suppliers.find(
-      (s) => s.owner_id === ownerId && s.name.toLowerCase() === trimmed.toLowerCase()
+      (s) => matchesDemoOwner(s.owner_id, ownerId) && s.name.toLowerCase() === trimmed.toLowerCase()
     );
     if (existing) return existing;
     const now = new Date().toISOString();
@@ -199,7 +204,7 @@ export async function listQuotationDocuments(
     const suppliersMap = new Map(store.suppliers.map((s) => [s.id, s]));
     const prMap = new Map(store.purchase_requests.map((p) => [p.id, p]));
     let docs = store.quotation_documents
-      .filter((d) => d.owner_id === ownerId)
+      .filter((d) => matchesDemoOwner(d.owner_id, ownerId))
       .map((d) => ({
         ...d,
         supplier_name: suppliersMap.get(d.supplier_id)?.name ?? "Unknown Supplier",
@@ -292,13 +297,13 @@ export async function getQuotationDocumentById(
 ): Promise<{ document: QuotationDocument; extractedQuote: ExtractedQuote | null } | null> {
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
-    const doc = store.quotation_documents.find((d) => d.id === id && d.owner_id === ownerId);
+    const doc = store.quotation_documents.find((d) => d.id === id && matchesDemoOwner(d.owner_id, ownerId));
     if (!doc) return null;
     const sup = store.suppliers.find((s) => s.id === doc.supplier_id);
     const pr = store.purchase_requests.find((p) => p.id === doc.purchase_request_id);
     const extractedQuote =
       store.extracted_quotes.find(
-        (eq) => eq.quotation_document_id === id && eq.owner_id === ownerId
+        (eq) => eq.quotation_document_id === id && matchesDemoOwner(eq.owner_id, ownerId)
       ) ?? null;
     return {
       document: {
@@ -354,7 +359,7 @@ export async function findDuplicateQuotationByHash(
     return (
       store.quotation_documents.find(
         (d) =>
-          d.owner_id === ownerId &&
+          matchesDemoOwner(d.owner_id, ownerId) &&
           d.purchase_request_id === purchaseRequestId &&
           d.sha256_hash === sha256Hash
       ) ?? null
@@ -475,7 +480,7 @@ export async function replaceQuotationFile(params: {
     deleteDemoFile(existing.document.storage_path);
     const store = readDemoStore();
     const idx = store.quotation_documents.findIndex(
-      (d) => d.id === params.documentId && d.owner_id === params.ownerId
+      (d) => d.id === params.documentId && matchesDemoOwner(d.owner_id, params.ownerId)
     );
     if (idx === -1) throw new Error("Document not found");
     const updated: QuotationDocument = {
@@ -540,7 +545,7 @@ export async function updateQuotationStatus(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const doc = store.quotation_documents.find(
-      (d) => d.id === documentId && d.owner_id === ownerId
+      (d) => d.id === documentId && matchesDemoOwner(d.owner_id, ownerId)
     );
     if (doc) {
       doc.processing_status = status;
@@ -571,10 +576,10 @@ export async function deleteQuotationDocument(ownerId: string, documentId: strin
     deleteDemoFile(existing.document.storage_path);
     const store = readDemoStore();
     store.quotation_documents = store.quotation_documents.filter(
-      (d) => !(d.id === documentId && d.owner_id === ownerId)
+      (d) => !(d.id === documentId && matchesDemoOwner(d.owner_id, ownerId))
     );
     store.extracted_quotes = store.extracted_quotes.filter(
-      (eq) => !(eq.quotation_document_id === documentId && eq.owner_id === ownerId)
+      (eq) => !(eq.quotation_document_id === documentId && matchesDemoOwner(eq.owner_id, ownerId))
     );
     writeDemoStore(store);
     return true;
@@ -639,7 +644,7 @@ export async function upsertExtractedQuote(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const idx = store.extracted_quotes.findIndex(
-      (eq) => eq.quotation_document_id === documentId && eq.owner_id === ownerId
+      (eq) => eq.quotation_document_id === documentId && matchesDemoOwner(eq.owner_id, ownerId)
     );
     if (idx >= 0) {
       const updated: ExtractedQuote = {
@@ -687,7 +692,7 @@ export async function listComparisons(ownerId: string): Promise<ComparisonResult
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.comparison_results
-      .filter((c) => c.owner_id === ownerId)
+      .filter((c) => matchesDemoOwner(c.owner_id, ownerId))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   const supabase = await getSupabaseClient();
@@ -717,7 +722,7 @@ export async function createComparisonResult(
     };
     store.comparison_results.unshift(comp);
     const pr = store.purchase_requests.find(
-      (p) => p.id === payload.purchase_request_id && p.owner_id === ownerId
+      (p) => p.id === payload.purchase_request_id && matchesDemoOwner(p.owner_id, ownerId)
     );
     if (pr && pr.status === "collecting_quotes") {
       pr.status = "comparing";
@@ -746,21 +751,21 @@ export async function getComparisonBundle(ownerId: string, comparisonId: string)
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     const comparison = store.comparison_results.find(
-      (c) => c.id === comparisonId && c.owner_id === ownerId
+      (c) => c.id === comparisonId && matchesDemoOwner(c.owner_id, ownerId)
     );
     if (!comparison) return null;
     return {
       comparison,
       riskFindings: store.risk_findings.filter(
-        (r) => r.comparison_id === comparisonId && r.owner_id === ownerId
+        (r) => r.comparison_id === comparisonId && matchesDemoOwner(r.owner_id, ownerId)
       ),
       recommendation:
         store.recommendations.find(
-          (r) => r.comparison_id === comparisonId && r.owner_id === ownerId
+          (r) => r.comparison_id === comparisonId && matchesDemoOwner(r.owner_id, ownerId)
         ) ?? null,
       decision:
         store.final_decisions.find(
-          (d) => d.comparison_id === comparisonId && d.owner_id === ownerId
+          (d) => d.comparison_id === comparisonId && matchesDemoOwner(d.owner_id, ownerId)
         ) ?? null,
     };
   }
@@ -799,7 +804,7 @@ export async function saveRiskFindings(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.risk_findings = store.risk_findings.filter(
-      (r) => !(r.comparison_id === comparisonId && r.owner_id === ownerId)
+      (r) => !(r.comparison_id === comparisonId && matchesDemoOwner(r.owner_id, ownerId))
     );
     const saved = findings.map((f) => ({
       id: `risk-${crypto.randomUUID()}`,
@@ -810,7 +815,7 @@ export async function saveRiskFindings(
     }));
     store.risk_findings.push(...saved);
     const comp = store.comparison_results.find(
-      (c) => c.id === comparisonId && c.owner_id === ownerId
+      (c) => c.id === comparisonId && matchesDemoOwner(c.owner_id, ownerId)
     );
     if (comp) {
       comp.status = comp.status === "created" ? "analyzed" : comp.status;
@@ -863,7 +868,7 @@ export async function saveRecommendation(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.recommendations = store.recommendations.filter(
-      (r) => !(r.comparison_id === comparisonId && r.owner_id === ownerId)
+      (r) => !(r.comparison_id === comparisonId && matchesDemoOwner(r.owner_id, ownerId))
     );
     const saved: Recommendation = {
       id: `rec-${crypto.randomUUID()}`,
@@ -874,7 +879,7 @@ export async function saveRecommendation(
     };
     store.recommendations.push(saved);
     const comp = store.comparison_results.find(
-      (c) => c.id === comparisonId && c.owner_id === ownerId
+      (c) => c.id === comparisonId && matchesDemoOwner(c.owner_id, ownerId)
     );
     if (comp && comp.status !== "decided") {
       comp.status = "recommended";
@@ -918,7 +923,7 @@ export async function saveFinalDecision(
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     store.final_decisions = store.final_decisions.filter(
-      (d) => !(d.comparison_id === comparisonId && d.owner_id === ownerId)
+      (d) => !(d.comparison_id === comparisonId && matchesDemoOwner(d.owner_id, ownerId))
     );
     const saved: FinalDecision = {
       id: `dec-${crypto.randomUUID()}`,
@@ -929,14 +934,14 @@ export async function saveFinalDecision(
     };
     store.final_decisions.push(saved);
     const comp = store.comparison_results.find(
-      (c) => c.id === comparisonId && c.owner_id === ownerId
+      (c) => c.id === comparisonId && matchesDemoOwner(c.owner_id, ownerId)
     );
     if (comp) {
       comp.status = "decided";
       comp.updated_at = now;
     }
     const pr = store.purchase_requests.find(
-      (p) => p.id === decision.purchase_request_id && p.owner_id === ownerId
+      (p) => p.id === decision.purchase_request_id && matchesDemoOwner(p.owner_id, ownerId)
     );
     if (pr) {
       pr.status = "decided";
@@ -983,7 +988,7 @@ export async function listAllRiskFindings(ownerId: string): Promise<RiskFinding[
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.risk_findings
-      .filter((r) => r.owner_id === ownerId)
+      .filter((r) => matchesDemoOwner(r.owner_id, ownerId))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   const supabase = await getSupabaseClient();
@@ -1001,7 +1006,7 @@ export async function listAllRecommendations(ownerId: string): Promise<Recommend
   if (useDemoStoreForOwner(ownerId)) {
     const store = readDemoStore();
     return store.recommendations
-      .filter((r) => r.owner_id === ownerId)
+      .filter((r) => matchesDemoOwner(r.owner_id, ownerId))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
   const supabase = await getSupabaseClient();

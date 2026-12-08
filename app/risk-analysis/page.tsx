@@ -150,7 +150,7 @@ export default function RiskAnalysisPage() {
                 onClick={() => setCategoryFilter(active ? "" : cat)}
                 className={`rounded-xl border p-3.5 text-left transition-colors ${
                   active
-                    ? "border-indigo-400 bg-indigo-50/70"
+                    ? "border-[#0e0e0e]/40 bg-[#f3f4ef]"
                     : "border-slate-200/90 bg-white hover:border-slate-300"
                 }`}
               >
@@ -172,14 +172,14 @@ export default function RiskAnalysisPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search risks by supplier, title, or explanation..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-[#0e0e0e] focus:outline-none"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Risk Categories</option>
             {RISK_CATEGORIES.map((c) => (
@@ -192,7 +192,7 @@ export default function RiskAnalysisPage() {
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Severities</option>
             <option value="critical">Critical</option>
@@ -212,7 +212,7 @@ export default function RiskAnalysisPage() {
             action={
               <Link
                 href="/comparisons"
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
               >
                 View Comparisons
               </Link>
@@ -254,7 +254,7 @@ export default function RiskAnalysisPage() {
                         {sourceDoc ? (
                           <Link
                             href={`/documents/${sourceDoc.id}`}
-                            className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline truncate"
+                            className="inline-flex items-center gap-1 font-medium text-[#0e0e0e] hover:underline truncate"
                           >
                             <FileText className="h-3.5 w-3.5 shrink-0" />
                             {sourceDoc.file_name}
@@ -275,12 +275,12 @@ export default function RiskAnalysisPage() {
                       )}
                     </div>
 
-                    <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-3 text-xs text-indigo-950">
-                      <div className="flex items-center gap-1.5 font-semibold text-indigo-800">
+                    <div className="rounded-xl border border-[#0e0e0e]/15/70 bg-[#f3f4ef] p-3 text-xs text-indigo-950">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#0e0e0e]">
                         <CheckSquare className="h-3.5 w-3.5" />
                         Recommended Verification
                       </div>
-                      <p className="mt-1 text-indigo-900/90">{r.mitigation}</p>
+                      <p className="mt-1 text-[#0e0e0e]/90">{r.mitigation}</p>
                     </div>
                   </div>
 
@@ -290,7 +290,7 @@ export default function RiskAnalysisPage() {
                     </span>
                     <Link
                       href={`/comparisons/${r.comparison_id}`}
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0e0e0e] hover:underline"
                     >
                       Open Comparison <ArrowRight className="h-3.5 w-3.5" />
                     </Link>

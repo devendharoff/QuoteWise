@@ -294,7 +294,7 @@ function ComparisonDetailContent() {
               type="button"
               onClick={handleRecommend}
               disabled={recommending}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#d72424] disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {recommending ? "Generating..." : "AI Recommendation"}
@@ -411,7 +411,7 @@ function ComparisonDetailContent() {
                       onClick={() => setViewMode(tab.id)}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-[#0e0e0e] text-white"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
@@ -426,7 +426,7 @@ function ComparisonDetailContent() {
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
                   <DollarSign className="h-3 w-3" /> Best Cost
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#f3f4ef] px-2 py-0.5 text-[11px] font-medium text-[#0e0e0e]">
                   <Truck className="h-3 w-3" /> Fastest
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
@@ -458,7 +458,7 @@ function ComparisonDetailContent() {
                           <th
                             key={row.quotation_id}
                             className={`min-w-[230px] border-l border-slate-200/80 px-4 py-4 text-left align-top ${
-                              isRecommended ? "bg-indigo-50/40" : ""
+                              isRecommended ? "bg-[#f3f4ef]/40" : ""
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
@@ -468,7 +468,7 @@ function ComparisonDetailContent() {
                                 </p>
                                 <Link
                                   href={`/documents/${row.quotation_id}`}
-                                  className="text-[11px] font-normal text-indigo-600 hover:underline"
+                                  className="text-[11px] font-normal text-[#0e0e0e] hover:underline"
                                 >
                                   {row.file_name}
                                 </Link>
@@ -478,7 +478,7 @@ function ComparisonDetailContent() {
                                 onClick={() => setSelectedQuotationId(row.quotation_id)}
                                 className={`no-print shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                   isSelected
-                                    ? "bg-indigo-600 text-white"
+                                    ? "bg-[#0e0e0e] text-white"
                                     : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                                 }`}
                               >
@@ -488,7 +488,7 @@ function ComparisonDetailContent() {
 
                             <div className="mt-2.5 flex flex-wrap gap-1.5">
                               {isRecommended && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#0e0e0e] px-2 py-0.5 text-[10px] font-semibold text-white">
                                   <Award className="h-3 w-3" />
                                   AI Recommended
                                 </span>
@@ -499,7 +499,7 @@ function ComparisonDetailContent() {
                                 </span>
                               )}
                               {isFastest && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[#0e0e0e]/15 bg-[#f3f4ef] px-2 py-0.5 text-[10px] font-semibold text-[#0e0e0e]">
                                   Fastest Delivery
                                 </span>
                               )}
@@ -799,7 +799,7 @@ function ComparisonDetailContent() {
                         <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-200">
                           <div
                             style={{ width: `${basePct}%` }}
-                            className="bg-indigo-600"
+                            className="bg-[#0e0e0e]"
                             title={`Base: ${r.currency} ${r.subtotal.toLocaleString()}`}
                           />
                           <div
@@ -816,7 +816,7 @@ function ComparisonDetailContent() {
 
                         <div className="flex flex-wrap gap-4 text-[11px] text-slate-600 tabular-nums">
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-indigo-600" />
+                            <span className="h-2 w-2 rounded-full bg-[#0e0e0e]" />
                             Base: {r.currency} {r.subtotal.toLocaleString()}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
@@ -844,7 +844,7 @@ function ComparisonDetailContent() {
                   </h2>
                   <Link
                     href="/risk-analysis"
-                    className="text-xs font-medium text-indigo-600 hover:underline"
+                    className="text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     Full Risk Analysis
                   </Link>
@@ -884,19 +884,19 @@ function ComparisonDetailContent() {
                   </h2>
                   <Link
                     href="/recommendations"
-                    className="text-xs font-medium text-indigo-600 hover:underline"
+                    className="text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     Priority Simulator
                   </Link>
                 </div>
 
                 {recommendation ? (
-                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2">
+                  <div className="rounded-xl border border-[#0e0e0e]/15 bg-[#f3f4ef]/50 p-4 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-indigo-900">
+                      <span className="text-xs font-semibold text-[#0e0e0e]">
                         Recommended: {recommendation.recommended_supplier_name}
                       </span>
-                      <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <span className="rounded-full bg-[#0e0e0e] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         {recommendation.overall_score}/100
                       </span>
                     </div>

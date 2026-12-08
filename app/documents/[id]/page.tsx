@@ -197,7 +197,7 @@ function DocumentReviewContent() {
             type="button"
             onClick={handleExtract}
             disabled={extracting || !document}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0e0e0e] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#d72424] disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
             {extracting ? "Extracting..." : "Run AI Extraction"}
@@ -259,7 +259,7 @@ function DocumentReviewContent() {
                     type="button"
                     onClick={handleExtract}
                     disabled={extracting}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0e0e0e] px-4 py-2 text-sm font-medium text-white hover:bg-[#d72424]"
                   >
                     <Sparkles className="h-4 w-4" />
                     Extract with Gemini AI

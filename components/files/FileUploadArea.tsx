@@ -64,8 +64,8 @@ export function FileUploadArea({
         onClick={() => !disabled && inputRef.current?.click()}
         className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
           dragOver
-            ? "border-indigo-500 bg-indigo-50/70"
-            : "border-slate-300 bg-slate-50/60 hover:border-indigo-400 hover:bg-slate-50"
+            ? "border-[#0e0e0e] bg-[#f3f4ef]"
+            : "border-slate-300 bg-slate-50/60 hover:border-[#0e0e0e]/40 hover:bg-slate-50"
         } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
       >
         <input
@@ -77,7 +77,7 @@ export function FileUploadArea({
           onChange={(e) => handleIncoming(e.target.files)}
           disabled={disabled}
         />
-        <UploadCloud className="mx-auto h-9 w-9 text-indigo-600" />
+        <UploadCloud className="mx-auto h-9 w-9 text-[#0e0e0e]" />
         <p className="mt-2 text-sm font-semibold text-slate-800">
           Drop supplier quotation files here, or click to browse
         </p>
@@ -94,7 +94,7 @@ export function FileUploadArea({
               className="flex items-center justify-between px-4 py-2.5 text-sm"
             >
               <div className="flex items-center gap-2.5">
-                <FileText className="h-4 w-4 text-indigo-600" />
+                <FileText className="h-4 w-4 text-[#0e0e0e]" />
                 <span className="font-medium text-slate-800">{file.name}</span>
                 <span className="text-xs text-slate-500">
                   ({(file.size / 1024).toFixed(1)} KB)

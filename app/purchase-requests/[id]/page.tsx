@@ -84,7 +84,7 @@ function PurchaseRequestDetailContent() {
           </Link>
           <Link
             href={`/comparisons/new?pr=${id}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
           >
             <Plus className="h-3.5 w-3.5" />
             New Comparison
@@ -150,7 +150,7 @@ function PurchaseRequestDetailContent() {
                 </h2>
                 <Link
                   href="/files"
-                  className="text-xs font-medium text-indigo-600 hover:underline"
+                  className="text-xs font-medium text-[#0e0e0e] hover:underline"
                 >
                   Open File Manager
                 </Link>
@@ -171,7 +171,7 @@ function PurchaseRequestDetailContent() {
                       render: (d) => (
                         <Link
                           href={`/documents/${d.id}`}
-                          className="font-medium text-indigo-600 hover:underline"
+                          className="font-medium text-[#0e0e0e] hover:underline"
                         >
                           {d.file_name}
                         </Link>
@@ -212,7 +212,7 @@ function PurchaseRequestDetailContent() {
                     <Link
                       key={c.id}
                       href={`/comparisons/${c.id}`}
-                      className="rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300 transition-colors"
+                      className="rounded-xl border border-slate-200 bg-white p-4 hover:border-[#0e0e0e]/40 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-semibold text-slate-900">{c.title}</p>

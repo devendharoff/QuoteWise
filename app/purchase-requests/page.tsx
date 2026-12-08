@@ -80,9 +80,35 @@ export default function PurchaseRequestsPage() {
     });
   }, [items, search, statusFilter]);
 
+  const fillSamplePr = () => {
+    const nextMonth = new Date(Date.now() + 25 * 86400_000).toISOString().slice(0, 10);
+    setTitle("Cloud GPU Compute Nodes — AI Lab");
+    setDepartment("Engineering");
+    setQuantity("8");
+    setBudget("2400000");
+    setCurrency("INR");
+    setDeliveryDate(nextMonth);
+    setSpecifications(
+      "8x Dual-GPU Rackmount Servers: 128GB ECC RAM, 4TB NVMe RAID, 3-Year Onsite SLA Warranty."
+    );
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (title.trim().length < 3) {
+      setError("Purchase title must be at least 3 characters.");
+      return;
+    }
+    const qtyNum = Number(quantity);
+    if (!Number.isFinite(qtyNum) || qtyNum < 1) {
+      setError("Required quantity must be at least 1.");
+      return;
+    }
+    if (budget && (!Number.isFinite(Number(budget)) || Number(budget) <= 0)) {
+      setError("Expected budget must be a positive number.");
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await createPurchaseRequestApi({
@@ -119,7 +145,7 @@ export default function PurchaseRequestsPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
         >
           <Plus className="h-4 w-4" />
           New Purchase Request
@@ -138,13 +164,13 @@ export default function PurchaseRequestsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by Request ID, title, or department..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 py-2 pl-8 pr-3 text-xs focus:border-[#0e0e0e] focus:outline-none"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#0e0e0e] focus:outline-none"
           >
             <option value="">All Statuses</option>
             <option value="draft">Draft</option>
@@ -166,7 +192,7 @@ export default function PurchaseRequestsPage() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424]"
               >
                 + New Purchase Request
               </button>
@@ -184,7 +210,7 @@ export default function PurchaseRequestsPage() {
                 render: (pr) => (
                   <Link
                     href={`/purchase-requests/${pr.id}`}
-                    className="font-mono text-xs font-semibold text-indigo-600 hover:underline"
+                    className="font-mono text-xs font-semibold text-[#0e0e0e] hover:underline"
                   >
                     {pr.reference_code}
                   </Link>
@@ -198,7 +224,7 @@ export default function PurchaseRequestsPage() {
                   <div>
                     <Link
                       href={`/purchase-requests/${pr.id}`}
-                      className="font-medium text-slate-900 hover:text-indigo-600"
+                      className="font-medium text-slate-900 hover:text-[#d72424]"
                     >
                       {pr.title}
                     </Link>
@@ -262,7 +288,7 @@ export default function PurchaseRequestsPage() {
                 render: (pr) => (
                   <Link
                     href={`/purchase-requests/${pr.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#0e0e0e] hover:underline"
                   >
                     Details <ArrowRight className="h-3 w-3" />
                   </Link>
@@ -280,13 +306,22 @@ export default function PurchaseRequestsPage() {
                 <h2 className="text-base font-semibold text-slate-900">
                   New Purchase Request
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={fillSamplePr}
+                    className="rounded-lg border border-[#0e0e0e]/15 bg-[#f3f4ef] px-2.5 py-1 text-[11px] font-semibold text-[#0e0e0e] hover:bg-[#0e0e0e]/10"
+                  >
+                    Fill Sample
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCreateOpen(false)}
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               <form onSubmit={handleCreate} className="mt-4 space-y-4">
@@ -302,7 +337,7 @@ export default function PurchaseRequestsPage() {
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g., Cloud Backup Storage Nodes"
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -313,7 +348,7 @@ export default function PurchaseRequestsPage() {
                       type="text"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -326,7 +361,7 @@ export default function PurchaseRequestsPage() {
                       required
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                   <div className="grid grid-cols-3 gap-2">
@@ -341,7 +376,7 @@ export default function PurchaseRequestsPage() {
                         value={budget}
                         onChange={(e) => setBudget(e.target.value)}
                         placeholder="25000"
-                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -351,7 +386,7 @@ export default function PurchaseRequestsPage() {
                       <select
                         value={currency}
                         onChange={(e) => setCurrency(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-2 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                       >
                         <option value="INR">INR (₹)</option>
                         <option value="USD">USD ($)</option>
@@ -368,7 +403,7 @@ export default function PurchaseRequestsPage() {
                       type="date"
                       value={deliveryDate}
                       onChange={(e) => setDeliveryDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -380,7 +415,7 @@ export default function PurchaseRequestsPage() {
                       value={specifications}
                       onChange={(e) => setSpecifications(e.target.value)}
                       placeholder="Technical specs, warranty requirements, delivery instructions..."
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0e0e0e] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -396,7 +431,7 @@ export default function PurchaseRequestsPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    className="rounded-xl bg-[#0e0e0e] px-4 py-2 text-xs font-semibold text-white hover:bg-[#d72424] disabled:opacity-50"
                   >
                     {submitting ? "Creating..." : "Create Request"}
                   </button>

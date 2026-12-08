@@ -32,14 +32,14 @@ const VARIANT_STYLES: Record<ToastVariant, string> = {
   success: "border-emerald-200 bg-white text-slate-900",
   error: "border-rose-200 bg-white text-slate-900",
   warning: "border-amber-200 bg-white text-slate-900",
-  info: "border-indigo-200 bg-white text-slate-900",
+  info: "border-[#0e0e0e]/15 bg-white text-slate-900",
 };
 
 const VARIANT_ICONS: Record<ToastVariant, React.ReactNode> = {
   success: <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />,
   error: <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />,
   warning: <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />,
-  info: <Info className="h-4 w-4 shrink-0 text-indigo-600" />,
+  info: <Info className="h-4 w-4 shrink-0 text-[#0e0e0e]" />,
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

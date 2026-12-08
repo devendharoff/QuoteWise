@@ -340,7 +340,7 @@ export function Header({
                 setSearchFocused(true);
               }}
               placeholder="Search quotes, requests, suppliers..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0e0e0e] focus:bg-white focus:outline-none"
             />
 
             {searchFocused && searchQuery.trim().length > 0 && (
@@ -393,7 +393,7 @@ export function Header({
             >
               <Bell className="h-4 w-4" />
               {notifications.length > 0 && (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-indigo-600" />
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#0e0e0e]" />
               )}
             </button>
 
@@ -403,7 +403,7 @@ export function Header({
                   <span className="text-xs font-semibold text-slate-900">
                     Notifications
                   </span>
-                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                  <span className="rounded-full bg-[#f3f4ef] px-2 py-0.5 text-[10px] font-semibold text-[#0e0e0e]">
                     {notifications.length} active
                   </span>
                 </div>
