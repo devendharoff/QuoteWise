@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import {
   fetchAllRisks,
@@ -64,12 +64,14 @@ export function Header({
   userName?: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const [status, setStatus] = useState<{
     authenticated: boolean;
     demoMode: boolean;
     geminiConfigured: boolean;
     userEmail?: string;
+    isDemoUser?: boolean;
   } | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,6 +98,7 @@ export function Header({
           demoMode: res.demoMode,
           geminiConfigured: res.geminiConfigured,
           userEmail: res.user?.email,
+          isDemoUser: Boolean(res.user?.isDemo),
         });
       })
       .catch(() => {});
@@ -111,7 +114,13 @@ export function Header({
       setSearchData({ prs, comparisons, docs, suppliers, risks });
     });
 
-    return () => {
+    const handleExitGuestDemo = async () => {
+    await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+    router.push("/sign-in");
+    router.refresh();
+  };
+
+  return () => {
       active = false;
     };
   }, [pathname]);
@@ -126,7 +135,13 @@ export function Header({
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const handleExitGuestDemo = async () => {
+    await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+    router.push("/sign-in");
+    router.refresh();
+  };
+
+  return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const breadcrumbs = useMemo(() => {
@@ -260,6 +275,12 @@ export function Header({
     return items;
   }, [searchData]);
 
+  const handleExitGuestDemo = async () => {
+    await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+    router.push("/sign-in");
+    router.refresh();
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
       {/* Top Utility Bar */}
@@ -278,7 +299,13 @@ export function Header({
           <nav aria-label="Breadcrumb" className="hidden sm:flex items-center gap-1.5 text-xs">
             {breadcrumbs.map((crumb, idx) => {
               const isLast = idx === breadcrumbs.length - 1;
-              return (
+              const handleExitGuestDemo = async () => {
+    await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+    router.push("/sign-in");
+    router.refresh();
+  };
+
+  return (
                 <React.Fragment key={crumb.href}>
                   {idx > 0 && <ChevronRight className="h-3.5 w-3.5 text-slate-300" />}
                   {isLast ? (
@@ -417,13 +444,18 @@ export function Header({
             <Link
               href="/settings"
               className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-                status.demoMode
+                status.demoMode || status.isDemoUser
                   ? "border-amber-200 bg-amber-50/80 text-amber-800"
                   : "border-emerald-200 bg-emerald-50/80 text-emerald-800"
               }`}
               title="Environment & data mode"
             >
-              {status.demoMode ? (
+              {status.isDemoUser ? (
+                <>
+                  <FlaskConical className="h-3 w-3" />
+                  <span>Judge Demo</span>
+                </>
+              ) : status.demoMode ? (
                 <>
                   <FlaskConical className="h-3 w-3" />
                   <span>Demo Workspace</span>
@@ -439,23 +471,36 @@ export function Header({
 
           {/* Clerk Auth Controls */}
           <Show when="signed-out">
-            <SignInButton mode="modal">
+            {status?.isDemoUser ? (
               <button
                 type="button"
+                onClick={handleExitGuestDemo}
                 className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Sign In</span>
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Exit Demo</span>
               </button>
-            </SignInButton>
-            <SignUpButton mode="modal">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-              >
-                <span>Sign Up</span>
-              </button>
-            </SignUpButton>
+            ) : (
+              <>
+                <SignInButton mode="modal">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <LogIn className="h-3.5 w-3.5" />
+                    <span>Sign In</span>
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#0e0e0e] px-2.5 py-1.5 text-xs font-medium text-[#f3f4ef] hover:bg-[#d72424] transition-colors"
+                  >
+                    <span>Sign Up</span>
+                  </button>
+                </SignUpButton>
+              </>
+            )}
           </Show>
           <Show when="signed-in">
             <UserButton />

@@ -15,6 +15,10 @@ function useDemoStoreForOwner(ownerId?: string): boolean {
   return !isSupabaseConfigured() || ownerId === DEMO_OWNER_ID;
 }
 
+async function getSupabaseClient() {
+  return createSupabaseAdminClient() ?? (await createSupabaseServerClient());
+}
+
 import type {
   AllowedFileType,
   ComparisonResult,
@@ -35,7 +39,7 @@ export async function listPurchaseRequests(ownerId: string): Promise<PurchaseReq
       .filter((pr) => pr.owner_id === ownerId)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("purchase_requests")
@@ -54,7 +58,7 @@ export async function getPurchaseRequestById(
     const store = readDemoStore();
     return store.purchase_requests.find((pr) => pr.id === id && pr.owner_id === ownerId) ?? null;
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("purchase_requests")
@@ -85,7 +89,7 @@ export async function createPurchaseRequest(
     writeDemoStore(store);
     return pr;
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data, error } = await supabase
     .from("purchase_requests")
@@ -107,7 +111,7 @@ export async function listSuppliers(ownerId: string): Promise<Supplier[]> {
       .filter((s) => s.owner_id === ownerId)
       .sort((a, b) => a.name.localeCompare(b.name));
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("suppliers")
@@ -149,7 +153,7 @@ export async function findOrCreateSupplier(
     return sup;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data: existing } = await supabase
     .from("suppliers")
@@ -225,7 +229,7 @@ export async function listQuotationDocuments(
     return docs.sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   let query = supabase
     .from("quotation_documents")
@@ -302,7 +306,7 @@ export async function getQuotationDocumentById(
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return null;
   const { data: doc, error } = await supabase
     .from("quotation_documents")
@@ -351,7 +355,7 @@ export async function findDuplicateQuotationByHash(
       ) ?? null
     );
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return null;
   const { data } = await supabase
     .from("quotation_documents")
@@ -404,7 +408,7 @@ export async function createQuotationDocumentWithUpload(params: {
     return doc;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
 
   const { error: uploadError } = await supabase.storage
@@ -487,7 +491,7 @@ export async function replaceQuotationFile(params: {
     return updated;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
 
   const { error: uploadError } = await supabase.storage
@@ -541,7 +545,7 @@ export async function updateQuotationStatus(
     }
     return;
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return;
   await supabase
     .from("quotation_documents")
@@ -571,7 +575,7 @@ export async function deleteQuotationDocument(ownerId: string, documentId: strin
     return true;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return false;
   await supabase.storage.from(QUOTATION_BUCKET).remove([existing.document.storage_path]);
   const { error } = await supabase
@@ -591,7 +595,7 @@ export async function getQuotationFileBuffer(
     return readDemoFile(document.storage_path);
   }
   const admin = createSupabaseAdminClient();
-  const client = admin ?? (await createSupabaseServerClient());
+  const client = admin ?? (await getSupabaseClient());
   if (!client) return null;
   const { data, error } = await client.storage
     .from(QUOTATION_BUCKET)
@@ -610,7 +614,7 @@ export async function getSignedQuotationUrl(
     const token = createDemoSignedToken(document.id, ownerId, 300);
     return `/api/quotations/${document.id}/download?token=${encodeURIComponent(token)}${download ? "&download=1" : ""}`;
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return null;
   const { data, error } = await supabase.storage
     .from(QUOTATION_BUCKET)
@@ -655,7 +659,7 @@ export async function upsertExtractedQuote(
     return created;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data, error } = await supabase
     .from("extracted_quotes")
@@ -681,7 +685,7 @@ export async function listComparisons(ownerId: string): Promise<ComparisonResult
       .filter((c) => c.owner_id === ownerId)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("comparison_results")
@@ -717,7 +721,7 @@ export async function createComparisonResult(
     writeDemoStore(store);
     return comp;
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data, error } = await supabase
     .from("comparison_results")
@@ -756,7 +760,7 @@ export async function getComparisonBundle(ownerId: string, comparisonId: string)
     };
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return null;
   const { data: comparison } = await supabase
     .from("comparison_results")
@@ -812,7 +816,7 @@ export async function saveRiskFindings(
     return saved;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   await supabase
     .from("risk_findings")
@@ -875,7 +879,7 @@ export async function saveRecommendation(
     return saved;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data, error } = await supabase
     .from("recommendations")
@@ -937,7 +941,7 @@ export async function saveFinalDecision(
     return saved;
   }
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) throw new Error("Supabase not configured");
   const { data, error } = await supabase
     .from("final_decisions")
@@ -977,7 +981,7 @@ export async function listAllRiskFindings(ownerId: string): Promise<RiskFinding[
       .filter((r) => r.owner_id === ownerId)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("risk_findings")
@@ -995,7 +999,7 @@ export async function listAllRecommendations(ownerId: string): Promise<Recommend
       .filter((r) => r.owner_id === ownerId)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   }
-  const supabase = await createSupabaseServerClient();
+  const supabase = await getSupabaseClient();
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("recommendations")

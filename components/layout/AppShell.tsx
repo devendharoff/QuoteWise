@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
+import { fetchAppStatus } from "@/lib/api/client";
 
 export function AppShell({
   title,
@@ -22,6 +23,8 @@ export function AppShell({
   const { user } = useUser();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [guestAllowed, setGuestAllowed] = useState(false);
+  const [guestChecked, setGuestChecked] = useState(false);
   const [profile, setProfile] = useState({
     userName: "Alex Morgan",
     workspaceName: "Acme Procurement",
@@ -55,11 +58,40 @@ export function AppShell({
   }, [user]);
 
   useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      const currentPath =
-        typeof window !== "undefined" ? window.location.pathname : "/dashboard";
-      router.replace(`/sign-in?redirect_url=${encodeURIComponent(currentPath)}`);
+    if (!isLoaded) return;
+    if (isSignedIn) {
+      setGuestChecked(true);
+      return;
     }
+
+    let active = true;
+    fetchAppStatus()
+      .then((res) => {
+        if (!active) return;
+        if (res.authenticated && res.user?.isDemo) {
+          setGuestAllowed(true);
+          setProfile((prev) => ({
+            ...prev,
+            userName: res.user?.fullName || "Judge (Guest Demo)",
+          }));
+          setGuestChecked(true);
+        } else {
+          const currentPath =
+            typeof window !== "undefined" ? window.location.pathname : "/dashboard";
+          router.replace(`/sign-in?redirect_url=${encodeURIComponent(currentPath)}`);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          const currentPath =
+            typeof window !== "undefined" ? window.location.pathname : "/dashboard";
+          router.replace(`/sign-in?redirect_url=${encodeURIComponent(currentPath)}`);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, [isLoaded, isSignedIn, router]);
 
   const handleToggleCollapse = () => {
@@ -74,7 +106,7 @@ export function AppShell({
     });
   };
 
-  if (!isLoaded || !isSignedIn) {
+  if (!isLoaded || (!isSignedIn && (!guestChecked || !guestAllowed))) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] text-xs font-medium uppercase tracking-widest text-[#696a65]">
         Verifying session...
