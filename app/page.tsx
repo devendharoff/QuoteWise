@@ -165,26 +165,26 @@ export default function DuoLandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <Show when="signed-out">
               <button
                 type="button"
                 onClick={handleGuestDemo}
                 disabled={guestLoading}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 bg-[#afff4e]/40 px-3.5 py-1.5 text-xs font-semibold text-[#0e0e0e] hover:bg-[#afff4e] transition-all duration-300 disabled:opacity-60"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 bg-[#afff4e]/40 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[#0e0e0e] hover:bg-[#afff4e] transition-all duration-300 disabled:opacity-60 whitespace-nowrap"
               >
-                {guestLoading ? "Opening Demo..." : "Continue as Guest"}
+                {guestLoading ? "Opening..." : "Guest Demo"}
               </button>
               <Link
                 href="/sign-in"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#0e0e0e]/25 px-3.5 py-1.5 text-xs font-semibold hover:border-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-[#f3f4ef] transition-all duration-300"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#0e0e0e]/25 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold hover:border-[#0e0e0e] hover:bg-[#0e0e0e] hover:text-[#f3f4ef] transition-all duration-300 whitespace-nowrap"
               >
-                <Lock className="h-3 w-3" />
-                Sign In
+                <Lock className="h-3 w-3 shrink-0" />
+                <span>Sign In</span>
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0e0e0e] px-4 py-1.5 text-xs font-semibold text-[#f3f4ef] hover:bg-[#d72424] transition-colors duration-300"
+                className="hidden sm:inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#0e0e0e] px-4 py-1.5 text-xs font-semibold text-[#f3f4ef] hover:bg-[#d72424] transition-colors duration-300 whitespace-nowrap"
               >
                 Sign Up
               </Link>
@@ -458,7 +458,7 @@ export default function DuoLandingPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
           <Reveal>
             <div className="flex flex-col gap-6 border-b border-white/15 pb-12">
-              <h2 className="font-display text-5xl font-bold uppercase tracking-tight sm:text-7xl">
+              <h2 className="font-display text-4xl font-bold uppercase tracking-tight sm:text-6xl lg:text-7xl">
                 Let&apos;s choose the right supplier.
               </h2>
               <p className="max-w-xl text-sm text-white/65">
@@ -468,7 +468,7 @@ export default function DuoLandingPage() {
               <div>
                 <Link
                   href={dashboardHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#afff4e] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#0e0e0e] hover:bg-white transition-colors duration-300"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#afff4e] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#0e0e0e] hover:bg-white transition-colors duration-300"
                 >
                   {signedIn ? "Open Procurement Workspace" : "Sign In to Start"}
                   <ArrowUpRight className="h-4 w-4" />
@@ -476,17 +476,6 @@ export default function DuoLandingPage() {
               </div>
             </div>
           </Reveal>
-
-          {/* Oversized Contact Email Strip (Duo Studio Signature) */}
-          <div className="border-b border-white/15 py-10">
-            <a
-              href="mailto:hello@quotewise.io"
-              className="group inline-flex items-center gap-4 font-display text-4xl font-bold tracking-tight text-[#f3f4ef] hover:text-[#afff4e] transition-colors sm:text-6xl"
-            >
-              <span>hello@quotewise.io</span>
-              <ArrowUpRight className="h-8 w-8 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </a>
-          </div>
 
           {/* Bottom Utility Row */}
           <div className="pt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-white/55">

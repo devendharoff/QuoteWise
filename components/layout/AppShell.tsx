@@ -115,7 +115,7 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f3f4ef] text-[#0e0e0e]">
+    <div className="flex min-h-screen overflow-x-clip bg-[#f3f4ef] text-[#0e0e0e]">
       <Suspense fallback={<aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 bg-white" />}>
         <Sidebar
           collapsed={collapsed}
@@ -136,8 +136,8 @@ export function AppShell({
             userName={profile.userName}
           />
         </Suspense>
-        <main className="flex-1 p-4 sm:p-6 animate-page-enter">
-          <div className="mx-auto max-w-7xl">{children}</div>
+        <main className="flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 animate-page-enter">
+          <div className="mx-auto w-full max-w-7xl min-w-0">{children}</div>
         </main>
       </div>
     </div>
