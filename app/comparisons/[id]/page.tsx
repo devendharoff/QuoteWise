@@ -956,9 +956,29 @@ function ComparisonDetailContent() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-medium text-slate-600">
-                        Decision Notes
-                      </label>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="block text-[11px] font-medium text-slate-600">
+                          Decision Notes
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const targetRow =
+                              rows.find((r) => r.quotation_id === recommendation?.recommended_quotation_id) ??
+                              rows[0];
+                            if (targetRow && !selectedQuotationId) {
+                              setSelectedQuotationId(targetRow.quotation_id);
+                            }
+                            setApprovedBy("Judge Evaluator (Procurement)");
+                            setDecisionNotes(
+                              `Approved ${targetRow?.supplier_name ?? "selected supplier"} after deterministic landed-cost comparison, 5-pillar risk audit, and warranty/payment-term verification.`
+                            );
+                          }}
+                          className="text-[11px] font-semibold text-[#0e0e0e] underline underline-offset-2 hover:text-[#d72424]"
+                        >
+                          Fill Sample Decision
+                        </button>
+                      </div>
                       <input
                         type="text"
                         value={decisionNotes}

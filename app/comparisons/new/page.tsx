@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
+import { createSampleQuoteFiles } from "@/lib/demo/sample-quotes";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   createComparisonApi,
@@ -168,71 +169,15 @@ function NewComparisonWizard() {
   const loadSampleStep2Quotes = () => {
     const stamp = Date.now().toString().slice(-4);
     const qty = Math.max(1, Number(requiredQuantity) || 12);
-    const sampleSpecs = [
-      {
-        supplier: "TechNova India Pvt Ltd",
-        fileName: `TechNova_Quote_${stamp}.csv`,
-        sku: "TN-SW48",
-        desc: "TechNova 48-Port PoE+ L3 Switch (INR)",
-        unitPrice: 118000,
-        freight: 15000,
-        terms: "Insured Freight (10 days Net 45 3-Year Onsite Warranty)",
-      },
-      {
-        supplier: "Kaveri Network Systems",
-        fileName: `Kaveri_Quote_${stamp}.csv`,
-        sku: "KV-SW48",
-        desc: "Kaveri 48-Port PoE+ Switch (INR)",
-        unitPrice: 112000,
-        freight: 68000,
-        terms: "Freight & Handling (22 days 50% Advance 1-Year Depot Warranty)",
-      },
-      {
-        supplier: "Apex Enterprise Hardware",
-        fileName: `Apex_Quote_${stamp}.csv`,
-        sku: "AX-SW48",
-        desc: "Apex Pro 48-Port PoE+ Managed Switch (INR)",
-        unitPrice: 123500,
-        freight: 8500,
-        terms: "Express Delivery (7 days Net 30 3-Year Onsite Warranty)",
-      },
-      {
-        supplier: "Vanguard Global Logistics",
-        fileName: `Vanguard_Quote_${stamp}.csv`,
-        sku: "VG-SW48",
-        desc: "Vanguard Imported 48-Port PoE+ Switch (INR)",
-        unitPrice: 106000,
-        freight: 95000,
-        terms: "Customs & Liftgate Surcharge (28 days 50% Advance No Warranty)",
-      },
-      {
-        supplier: "Meridian IT Solutions",
-        fileName: `Meridian_Quote_${stamp}.csv`,
-        sku: "MD-SW48",
-        desc: "Meridian 48-Port PoE+ Switch + Rack Rails (INR)",
-        unitPrice: 116500,
-        freight: 18000,
-        terms: "Standard Freight (14 days Net 30 2-Year Onsite Warranty)",
-      },
-    ];
+    const sampleFiles = createSampleQuoteFiles(qty);
 
-    const newCards: UploadCardItem[] = sampleSpecs.map((spec, idx) => {
-      const gst = Math.round(qty * spec.unitPrice * 0.18);
-      const csv = [
-        "SKU,Description,Qty,Unit Price",
-        `${spec.sku},${spec.desc},${qty},${spec.unitPrice}`,
-        `GST-18,18% GST Tax,1,${gst}`,
-        `FRT-01,${spec.terms},1,${spec.freight}`,
-      ].join("\n");
-      const file = new File([csv], spec.fileName, { type: "text/csv" });
-      return {
-        localId: `sample-${idx + 1}-${stamp}`,
-        file,
-        supplierName: spec.supplier,
-        progress: 0,
-        status: "queued",
-      };
-    });
+    const newCards: UploadCardItem[] = sampleFiles.map((item, idx) => ({
+      localId: `sample-${idx + 1}-${stamp}`,
+      file: item.file,
+      supplierName: item.supplierName,
+      progress: 0,
+      status: "queued",
+    }));
 
     setUploadCards((prev) => [...prev, ...newCards]);
     toast({
